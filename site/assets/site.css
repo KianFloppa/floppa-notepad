@@ -301,6 +301,7 @@ table.plain th { color: var(--muted); font-weight: 700; }
 .np-find i { font-style: normal; background: #2a2c31; border-radius: 5px; padding: 5px 8px; color: #d4d6da; }
 .np-body { font: 14px/1.6 Consolas, "Cascadia Mono", "DejaVu Sans Mono", monospace; color: #dddee1; padding: 10px 0; display: grid; grid-template-columns: 38px 1fr; min-height: 250px; }
 .np-ln { color: #5f636a; text-align: right; padding-right: 12px; user-select: none; }
+.np-ln span { display: block; }
 .np-code { padding-left: 10px; white-space: pre; overflow: hidden; }
 .np-code .cur { background: #25272b; display: block; margin-left: -10px; padding-left: 10px; }
 .np-code mark { background: rgba(245,165,36,.33); color: inherit; border-radius: 2px; }

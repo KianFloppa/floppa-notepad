@@ -170,7 +170,7 @@ def preview():
         ('- <mark class="act">cat</mark> food (the good one)', True), ("- batteries for the controller", False),
         ("", False), ('Notes: the <mark>cat</mark> knocked the plant over again<span class="np-caret"></span>', False),
     ]
-    ln = "".join(f"<span>{i + 1}</span>\n" for i in range(len(lines)))
+    ln = "".join(f"<span>{i + 1}</span>" for i in range(len(lines)))
     code = "".join((f'<span class="cur">{t}</span>' if cur else t + "\n") for t, cur in lines)
     return f"""<div class="np" aria-label="Preview of Floppa Notepad">
 <div class="np-tabs"><span class="np-tab on">shopping.txt <span class="np-dot"></span></span><span class="np-tab">todo.md</span><span class="np-tab">server.log</span></div>
