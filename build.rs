@@ -47,7 +47,7 @@ END
     println!("cargo:rerun-if-changed=assets/icon.ico");
     println!("cargo:rerun-if-changed=Cargo.toml");
     let manifest_dir = std::env::var("CARGO_MANIFEST_DIR").unwrap();
-    let rc_text = std::fs::read_to_string(&out).unwrap().replace("assets/icon.ico", &format!("{}/assets/icon.ico", manifest_dir));
+    let rc_text = std::fs::read_to_string(&out).unwrap().replace("assets/icon.ico", &format!("{}/assets/icon.ico", manifest_dir.replace('\\', "/")));
     std::fs::write(&out, rc_text).unwrap();
     embed_resource::compile(&out, embed_resource::NONE).manifest_optional().unwrap();
 }
