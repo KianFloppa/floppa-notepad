@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replace Windows Notepad (and get rid of its AI) – Floppa Notepad</title>
+<meta name="description" content="Make Floppa Notepad open your text files and every notepad.exe call, and remove the Windows 11 Notepad app. Four steps, each one easy to undo.">
+<link rel="canonical" href="https://floppanotepad.pages.dev/replace-windows-notepad/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Floppa Notepad">
+<meta property="og:title" content="Replace Windows Notepad (and get rid of its AI) – Floppa Notepad">
+<meta property="og:description" content="Make Floppa Notepad open your text files and every notepad.exe call, and remove the Windows 11 Notepad app. Four steps, each one easy to undo.">
+<meta property="og:url" content="https://floppanotepad.pages.dev/replace-windows-notepad/">
+<meta property="og:image" content="https://floppanotepad.pages.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Floppa Notepad: a fast notepad without AI or bloat">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a1d21">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preload" href="/fonts/chakra-petch-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=dd72752bf2">
+<link rel="stylesheet" href="/assets/kf-footer.css?v=08cb78d0fd">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Floppa Notepad", "item": "https://floppanotepad.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Replace Windows Notepad", "item": "https://floppanotepad.pages.dev/replace-windows-notepad/"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><img src="/icon.png" alt="" width="32" height="32">FLOPPA <span>NOTEPAD</span></a>
+<nav aria-label="Main"><a href="/features/">Features</a><a href="/replace-windows-notepad/" aria-current="page">Replace Windows Notepad</a><a href="/patch-notes/">Patch notes</a></nav>
+<a class="top-dl" href="/download/">Download</a>
+</div></header>
+<main id="main">
+<div class="wrap narrow prose">
+<h1>Replace Windows Notepad</h1>
+<p class="lede">Floppa Notepad can take over every job of the Windows Notepad, in four small steps you can each undo. You find all of them in the app under <b>Settings &gt; Make it your notepad</b>.</p>
+<h2>1. Install</h2>
+<p>Copies the app to <code>%LOCALAPPDATA%\Programs\Floppa Notepad</code>, adds it to the Start menu, to "Open with" and to "Edit with Floppa Notepad" in the right-click menu, and to <b>Installed apps</b> in Windows Settings so it can be uninstalled like any other app. No admin rights needed.</p>
+<h2>2. Make it the default for text files</h2>
+<p>Windows doesn't let apps make themselves the default. The button opens the right page of Windows Settings; pick Floppa Notepad for <code>.txt</code> and any other type you like (.log, .ini, .json, .md and more are offered).</p>
+<h2>3. Replace notepad.exe</h2>
+<p>Lots of things start <code>notepad.exe</code> directly: the Run box, scripts, installers and other programs. This step makes all of them open Floppa Notepad. It uses the same standard Windows setting (Image File Execution Options) that Notepad++ uses for this, so <b>nothing of Windows is deleted or changed on disk</b>. Windows asks for admin permission once. <b>Undo</b> on the same page, or uninstalling Floppa Notepad, gives notepad.exe back to Windows.</p>
+<h2>4. Remove the Windows 11 Notepad app (optional)</h2>
+<p>The Windows 11 Notepad is a normal app that can be uninstalled for your user. Removing it saves almost no disk space; the point is getting its AI writing tools and its own updates out of the way. Floppa Notepad does it with one click, and shows a <b>Reinstall it</b> button afterwards that opens the official Notepad page in the Microsoft Store, in case you ever want it back.</p>
+<h2>How much does it change?</h2>
+<p>Honestly: your PC won't get faster in games, because Notepad doesn't run while you play. What changes is that opening text files is instant, big files don't freeze anything, and there's no AI or account prompt in the way. The old classic notepad.exe stays on your PC (Windows protects it, and deleting it would only make Windows repair it), but with step 3 it never opens again.</p>
+<h2>Undo everything</h2>
+<ul class="ticks">
+<li><b>Step 3</b><span>Settings &gt; Make it your notepad &gt; Undo. Or uninstall: that undoes it too.</span></li>
+<li><b>Steps 1 and 2</b><span>Windows Settings &gt; Apps &gt; Installed apps &gt; Floppa Notepad &gt; Uninstall.</span></li>
+<li><b>Step 4</b><span>The Reinstall button in the app, or search for Notepad in the Microsoft Store.</span></li>
+</ul>
+<h2>On Linux</h2>
+<p><b>Install</b> copies the app to <code>~/.local/bin</code> with an app menu entry and icon. <b>Make default</b> sets it as the app for plain text files with <code>xdg-mime</code>.</p>
+<p><a class="btn-dl" href="/download/">Download Floppa Notepad</a></p>
+</div>
+</main>
+<footer class="foot"><div class="wrap">
+<div id="kf-footer" data-by="Made by" data-links="Legal imprint|https://mein.online-impressum.de/kianfloppa/;Privacy|/privacy/;Terms|/legal/;Source code|https://github.com/KianFloppa/floppa-notepad" data-note="Only official download: floppanotepad.pages.dev. Not affiliated with Microsoft. Windows is a trademark of Microsoft Corporation."></div>
+</div></footer>
+<script src="/assets/kf-footer.js?v=a810d26e81" defer></script>
+</body>
+</html>

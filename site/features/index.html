@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Features – Floppa Notepad</title>
+<meta name="description" content="Tabs that keep unsaved text, find and replace with regex, huge files, every Notepad encoding, line tools, light and dark mode. No AI, no account.">
+<link rel="canonical" href="https://floppanotepad.pages.dev/features/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Floppa Notepad">
+<meta property="og:title" content="Features – Floppa Notepad">
+<meta property="og:description" content="Tabs that keep unsaved text, find and replace with regex, huge files, every Notepad encoding, line tools, light and dark mode. No AI, no account.">
+<meta property="og:url" content="https://floppanotepad.pages.dev/features/">
+<meta property="og:image" content="https://floppanotepad.pages.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Floppa Notepad: a fast notepad without AI or bloat">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a1d21">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preload" href="/fonts/chakra-petch-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=dd72752bf2">
+<link rel="stylesheet" href="/assets/kf-footer.css?v=08cb78d0fd">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Floppa Notepad", "item": "https://floppanotepad.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Features", "item": "https://floppanotepad.pages.dev/features/"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><img src="/icon.png" alt="" width="32" height="32">FLOPPA <span>NOTEPAD</span></a>
+<nav aria-label="Main"><a href="/features/" aria-current="page">Features</a><a href="/replace-windows-notepad/">Replace Windows Notepad</a><a href="/patch-notes/">Patch notes</a></nav>
+<a class="top-dl" href="/download/">Download</a>
+</div></header>
+<main id="main">
+<div class="wrap narrow prose">
+<h1>Features</h1>
+<p class="lede">Everything you use Notepad for, a few things you wished it had, and nothing that gets in the way.</p>
+<h2 id="fast">Fast, also with huge files</h2>
+<p>Floppa Notepad is a small native app written in Rust. Text is kept in a rope (a tree of small pieces), so typing in the middle of a giant file is as quick as in a tiny one, and only the lines on screen are ever laid out and drawn. Files over 4 MB open in the background while the window stays usable. When nothing changes, the app does nothing at all: no animations, no background work.</p>
+<h2 id="noai">No AI, no account, no bloat</h2>
+<p>No writing assistant, no sign-in, no ads, no tracking, and no clickable formatting in your text files. The only time it goes online is a small daily update check, which you can switch off.</p>
+<h2 id="tabs">Tabs and sessions</h2>
+<ul class="ticks">
+<li><b>Tabs</b><span>Ctrl+N for a new tab, Ctrl+W to close, Ctrl+Tab to switch, middle-click a tab to close it.</span></li>
+<li><b>Nothing gets lost</b><span>Close the window and your tabs come back next time, unsaved text included. You can turn that off, then it asks about unsaved changes like the classic Notepad.</span></li>
+<li><b>One window</b><span>Opening another file while the app runs adds a tab to the open window. Ctrl+Shift+N opens a second window.</span></li>
+<li><b>Drag and drop</b><span>Drop files on the window to open them.</span></li>
+</ul>
+<h2 id="find">Find and replace</h2>
+<p>Ctrl+F finds, Ctrl+H replaces, F3 and Shift+F3 jump between matches. Every match is highlighted, with a count. Match case, whole word and regular expressions (with $1, $2 groups in the replacement). Replace all is one undo step.</p>
+<h2>Editing</h2>
+<ul class="ticks">
+<li><b>Undo and redo</b><span>Per word, not per letter, as far back as you need. Undoing back to the saved text marks the tab as saved again.</span></li>
+<li><b>Line tools</b><span>Duplicate line (Ctrl+D), move lines (Alt+Up and Down), indent or unindent a selection with Tab and Shift+Tab, sort lines, remove duplicate or empty lines, trim trailing spaces, UPPER, lower and Title case.</span></li>
+<li><b>Go to line</b><span>Ctrl+G, like the classic Notepad. F5 inserts the time and date.</span></li>
+<li><b>Smart Home key</b><span>The first press jumps to the first letter of the line, the second to its very start.</span></li>
+</ul>
+<h2 id="files">Every file Notepad opens</h2>
+<p>UTF-8 with and without BOM, UTF-16 LE and BE, and ANSI (Windows-1252), detected automatically. Windows (CRLF), Unix (LF) and old Mac (CR) line endings are kept as they are; change either one in the status bar. If saving as ANSI would lose characters, it asks first. Saving writes a temporary file and swaps it in, so a crash can't leave a half-written file. When another program changes an open file, unchanged tabs reload by themselves and changed ones ask.</p>
+<h2>Looks</h2>
+<ul class="ticks">
+<li><b>Light and dark</b><span>Follows your system, or pick one.</span></li>
+<li><b>Your font</b><span>Consolas (the Notepad font), Cascadia Mono, Lucida Console or Courier New on Windows, any common monospace font on Linux. Zoom with Ctrl+Plus, Ctrl+Minus or Ctrl+mouse wheel.</span></li>
+<li><b>Optional extras</b><span>Line numbers, word wrap (Alt+Z), visible spaces and tabs, current line highlight, status bar with line, column, characters and words.</span></li>
+<li><b>Every language</b><span>Fonts for Chinese, Japanese, Korean, Thai, Hindi and more are loaded from your system only when a file needs them, so they cost no memory otherwise.</span></li>
+</ul>
+<h2>Good to know</h2>
+<ul class="ticks">
+<li><b>Settings</b><span>Saved in <code>%APPDATA%\FloppaNotepad</code> on Windows and <code>~/.config/floppa-notepad</code> on Linux.</span></li>
+<li><b>Printing</b><span>Not built in yet. It's on the list.</span></li>
+</ul>
+</div>
+</main>
+<footer class="foot"><div class="wrap">
+<div id="kf-footer" data-by="Made by" data-links="Legal imprint|https://mein.online-impressum.de/kianfloppa/;Privacy|/privacy/;Terms|/legal/;Source code|https://github.com/KianFloppa/floppa-notepad" data-note="Only official download: floppanotepad.pages.dev. Not affiliated with Microsoft. Windows is a trademark of Microsoft Corporation."></div>
+</div></footer>
+<script src="/assets/kf-footer.js?v=a810d26e81" defer></script>
+</body>
+</html>

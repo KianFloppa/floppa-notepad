@@ -1,0 +1,34 @@
+{
+ "/": {
+  "date": "2026-12-18",
+  "hash": "05af280b493463765004c2df8da40a431f2df05294fb2548274883b048f32ab7"
+ },
+ "/contact/": {
+  "date": "2026-12-18",
+  "hash": "2cc8a8bc85ed10784d8b4112755852fb78216ffeaed5742d03338927435281aa"
+ },
+ "/download/": {
+  "date": "2026-12-18",
+  "hash": "fe582fdf34cc2c97a113a302706074015caa104887e5097e7c975106d7972706"
+ },
+ "/features/": {
+  "date": "2026-12-18",
+  "hash": "99f0a415515ba8c1a3911c069f26af9c6a99cc2989fa99ba67d13778af8a371a"
+ },
+ "/legal/": {
+  "date": "2026-12-18",
+  "hash": "dc601cb4d4dafc3ce209d1d53c32b68f493bbfd8be0b258b54ee43043b98a437"
+ },
+ "/patch-notes/": {
+  "date": "2026-12-18",
+  "hash": "cc297c624095adc3155423c5b7d9eb44ab3c56bc81dcd089c6a27194d22671a7"
+ },
+ "/privacy/": {
+  "date": "2026-12-18",
+  "hash": "d42fbfc2ec9089ec2fbbef44b9e50befdb5e6ca5327b7e2ced9b7e1a15814eb8"
+ },
+ "/replace-windows-notepad/": {
+  "date": "2026-12-18",
+  "hash": "3af6b5af63976a6dddd51b3183eca471129daee3a195f3db90638e7a1f888c2c"
+ }
+}
