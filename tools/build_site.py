@@ -79,7 +79,7 @@ def header(path):
     links = "".join(f'<a href="{h}"{" aria-current=\"page\"" if path == h else ""}>{t}</a>' for h, t in NAV)
     dl_cur = ' aria-current="page"' if path == "/download/" else ""
     return f"""<header class="top"><div class="wrap">
-<a class="brand" href="/"><img src="/icon.png" alt="" width="32" height="32">FLOPP<span>AD</span></a>
+<a class="brand" href="/"><img src="/icon.png" alt="" width="32" height="32"><span>FLOPP<b>AD</b></span></a>
 <nav aria-label="Main">{links}</nav>
 <a class="top-dl" href="/download/"{dl_cur}>Download</a>
 </div></header>"""
