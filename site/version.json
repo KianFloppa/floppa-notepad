@@ -1,13 +1,13 @@
 {
-  "version": "1.0.0",
-  "notes": "First release: a fast notepad for Windows and Linux with tabs that keep unsaved text, find and replace with regex, huge-file support, every Notepad encoding, line tools, light and dark mode, and one-click options to replace the Windows Notepad. No AI, no account.",
-  "date": "2026-12-18",
+  "version": "1.0.1",
+  "notes": "Fixed: .bat, .cmd, .ps1 and .reg files run again when you double-click them. Floppa Notepad no longer takes them over; use right-click, Edit with Floppa Notepad to edit them.",
+  "date": "2026-12-19",
   "windows": {
     "file": "FloppaNotepad.exe",
-    "sha256": "63f919a258623802201fd653da1fa22eb628315a94cc254dce2a9d6135c9812d"
+    "sha256": "5b57c64f29ffb2ddde8005277dfe680981d8c3d846e39a98bc871c41968868d3"
   },
   "linux": {
     "file": "floppa-notepad-linux-x86_64",
-    "sha256": "a118f1b457688eed2bf2d454da556a71febcab80f44f72320f332df3d37703a2"
+    "sha256": "f00d939eafbe8567b53a93f737733ca44c5f2fb6e5df200382725dbd92081602"
   }
 }

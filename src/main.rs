@@ -56,6 +56,9 @@ fn parse_args() -> Args {
             }
         }
     }
+    // older versions claimed .bat and other scripts; give them back to Windows (runs once per start, takes milliseconds)
+    #[cfg(windows)]
+    std::thread::spawn(system::fix_script_types);
     // "notepad foo bar.txt" without quotes: join the parts back if that names a real file
     if files.len() > 1 && !files.iter().all(|f| f.exists()) {
         let joined = PathBuf::from(files.iter().map(|f| f.to_string_lossy().into_owned()).collect::<Vec<_>>().join(" "));

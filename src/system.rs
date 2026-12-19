@@ -19,9 +19,11 @@ pub use win::*;
 #[cfg(not(windows))]
 pub use linux::*;
 
+/// Script files must keep running on double-click. Floppa Notepad only offers "Edit with Floppa Notepad" for them.
+pub const SCRIPTS: &[&str] = &[".bat", ".cmd", ".ps1", ".reg", ".vbs", ".js"];
+
 pub const EXTENSIONS: &[&str] = &[
-    ".txt", ".log", ".ini", ".cfg", ".conf", ".md", ".csv", ".json", ".xml", ".yaml", ".yml", ".toml", ".nfo", ".bat",
-    ".cmd", ".ps1", ".reg", ".srt", ".gitignore", ".env", ".properties", ".sql", ".diz", ".text",
+    ".txt", ".log", ".ini", ".cfg", ".conf", ".md", ".csv", ".json", ".xml", ".yaml", ".yml", ".toml", ".nfo", ".srt", ".gitignore", ".env", ".properties", ".sql", ".diz", ".text",
 ];
 
 #[derive(Clone, Debug, Default)]
@@ -218,6 +220,42 @@ mod win {
         Ok(())
     }
 
+    /// Undo what older versions did to script files (.bat and others): take Floppa Notepad out of their
+    /// "open with" list and remove a default-app choice that points here, so they run again on double-click.
+    pub fn fix_script_types() {
+        let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+        let mut changed = false;
+        for ext in SCRIPTS {
+            if let Ok(k) = hkcu.open_subkey_with_flags(format!(r"Software\Classes\{ext}\OpenWithProgids"), KEY_ALL_ACCESS) {
+                if k.delete_value(PROGID).is_ok() {
+                    changed = true;
+                }
+            }
+            if let Ok(k) = hkcu.open_subkey_with_flags(r"Software\FloppaNotepad\Capabilities\FileAssociations", KEY_SET_VALUE) {
+                let _ = k.delete_value(*ext);
+            }
+            if let Ok(k) = hkcu.open_subkey_with_flags(r"Software\Classes\Applications\FloppaNotepad.exe\SupportedTypes", KEY_SET_VALUE) {
+                let _ = k.delete_value(*ext);
+            }
+            let fe = format!(r"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\{ext}");
+            let choice: String = hkcu.open_subkey(format!(r"{fe}\UserChoice")).and_then(|k| k.get_value("ProgId")).unwrap_or_default();
+            if choice == PROGID || choice.to_ascii_lowercase().contains("floppanotepad") {
+                // the choice is locked by Windows; reg.exe can remove it after the lock is cleared
+                let _ = std::process::Command::new("reg.exe")
+                    .args(["delete", &format!(r"HKCU\{fe}\UserChoice"), "/f"])
+                    .creation_flags(0x0800_0000)
+                    .status();
+                changed = true;
+            }
+            if let Ok(k) = hkcu.open_subkey_with_flags(format!(r"{fe}\OpenWithProgids"), KEY_SET_VALUE) {
+                let _ = k.delete_value(PROGID);
+            }
+        }
+        if changed {
+            notify_assoc_changed();
+        }
+    }
+
     fn unregister() {
         let hkcu = RegKey::predef(HKEY_CURRENT_USER);
         let _ = hkcu.delete_subkey_all(format!(r"Software\Classes\{PROGID}"));
@@ -227,7 +265,7 @@ mod win {
         if let Ok(k) = hkcu.open_subkey_with_flags(r"Software\RegisteredApplications", KEY_SET_VALUE) {
             let _ = k.delete_value("Floppa Notepad");
         }
-        for ext in EXTENSIONS {
+        for ext in EXTENSIONS.iter().chain(SCRIPTS) {
             if let Ok(k) = hkcu.open_subkey_with_flags(format!(r"Software\Classes\{ext}\OpenWithProgids"), KEY_SET_VALUE) {
                 let _ = k.delete_value(PROGID);
             }

@@ -1,4 +1,4 @@
 Contact: https://floppaland.com/contact/
-Expires: 2027-12-18T00:00:00.000Z
+Expires: 2027-12-19T00:00:00.000Z
 Preferred-Languages: en, de
 Canonical: https://floppanotepad.pages.dev/.well-known/security.txt

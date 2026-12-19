@@ -2,7 +2,7 @@
 
 > Free, fast notepad for Windows and Linux, written in Rust. Tabs, find and replace, huge files, and no AI, no account, no bloat. Can replace Windows Notepad.
 
-Version 1.0.0, updated 18 December 2026. Free and open source (MIT). Windows 10 and 11, and Linux.
+Version 1.0.1, updated 19 December 2026. Free and open source (MIT). Windows 10 and 11, and Linux.
 
 - [Download](https://floppanotepad.pages.dev/download/)
 - [Features](https://floppanotepad.pages.dev/features/)

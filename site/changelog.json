@@ -1,5 +1,10 @@
 [
  {
+  "version": "1.0.1",
+  "date": "2026-12-19",
+  "notes": "Fixed: .bat, .cmd, .ps1 and .reg files run again when you double-click them. Floppa Notepad no longer takes them over; use right-click, Edit with Floppa Notepad to edit them."
+ },
+ {
   "version": "1.0.0",
   "date": "2026-12-18",
   "notes": "First release: a fast notepad for Windows and Linux with tabs that keep unsaved text, find and replace with regex, huge-file support, every Notepad encoding, line tools, light and dark mode, and one-click options to replace the Windows Notepad. No AI, no account."
