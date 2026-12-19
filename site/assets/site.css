@@ -44,7 +44,6 @@ h3 { font: 600 19px/1.3 var(--display); margin: 0 0 6px; }
 .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font: 700 20px/1 var(--display); letter-spacing: 1.5px; white-space: nowrap; }
 .brand:hover { color: var(--text); }
 .brand span { color: inherit; }
-.brand b { color: var(--on); font-weight: inherit; }
 .top nav { display: flex; gap: 22px; font-weight: 700; font-size: 16px; margin-left: auto; }
 .top nav a { text-decoration: none; color: var(--muted); padding: 6px 0; }
 .top nav a:hover, .top nav a[aria-current] { color: var(--text); }

@@ -79,7 +79,7 @@ def header(path):
     links = "".join(f'<a href="{h}"{" aria-current=\"page\"" if path == h else ""}>{t}</a>' for h, t in NAV)
     dl_cur = ' aria-current="page"' if path == "/download/" else ""
     return f"""<header class="top"><div class="wrap">
-<a class="brand" href="/"><img src="/icon.png" alt="" width="32" height="32"><span>FLOPP<b>AD</b></span></a>
+<a class="brand" href="/"><img src="/icon.png" alt="" width="32" height="32"><span>FLOPPAD</span></a>
 <nav aria-label="Main">{links}</nav>
 <a class="top-dl" href="/download/"{dl_cur}>Download</a>
 </div></header>"""
@@ -496,8 +496,7 @@ def og_image():
     icon = Image.open(ROOT / "assets" / "icon512.png").convert("RGBA").resize((96, 96), Image.LANCZOS)
     img.paste(icon, (80, 92), icon)
     big = font("chakra-petch-latin-700-normal.woff2", 64)
-    d.text((196, 104), "FLOPP", font=big, fill="#eceef0")
-    d.text((196 + d.textlength("FLOPP", font=big), 104), "AD", font=big, fill="#e06c4c")
+    d.text((196, 104), "FLOPPAD", font=big, fill="#eceef0")
     d.text((196 + d.textlength("FLOPPAD  ", font=big), 126), "Floppa Notepad", font=font("atkinson-hyperlegible-latin-400-normal.woff2", 32), fill="#a3abb4")
     head = font("chakra-petch-latin-700-normal.woff2", 76)
     d.text((80, 250), "Notepad, minus", font=head, fill="#eceef0")
