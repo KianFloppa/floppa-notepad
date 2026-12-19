@@ -206,6 +206,7 @@ def home():
 {compare_table()}
 <p class="small">The Windows Notepad's AI tools can be switched off in its settings, and its app can be removed. Floppad can do that for you: see <a href="/replace-windows-notepad/">Replace Windows Notepad</a>.</p>
 </div>
+<div class="wrap"><div class="more"><h2>More free tools</h2><div class="more-list"><a href="https://floppamedia.pages.dev/"><img src="/assets/more-floppa-media.png" alt="" width="40" height="40" loading="lazy"><span><b>Floppa Media</b>Pictures, videos and music in one fast player. Replaces Photos and Media Player.</span></a><a href="https://floppashot.pages.dev/"><img src="/assets/more-floppa-shot.png" alt="" width="40" height="40" loading="lazy"><span><b>Floppa Shot</b>Print Screen, mark it up, copy the text. Replaces the Snipping Tool.</span></a></div></div></div>
 <div class="wrap"><div class="support">
 <p><b>Free, no ads, no account.</b> Made by KianFloppa. Support on Patreon means more time for Floppad and my other game projects and content.</p>
 <a class="btn-line" href="{PATREON}" rel="noopener">Support on Patreon</a>

@@ -322,3 +322,12 @@ table.cmp td.no { color: var(--muted); }
 .os { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 10px 0 26px; }
 .os .dl-card { margin: 0; }
 .os h2 { margin-bottom: 6px; }
+
+/* more free tools */
+.more { padding: 26px 0 6px; border-top: 1px solid var(--line); }
+.more h2 { margin: 0 0 12px; font-size: 20px; }
+.more-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.more-list a { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--soft); }
+.more-list a:hover { border-color: var(--on); }
+.more-list img { width: 40px; height: 40px; flex: none; }
+.more-list b { display: block; color: var(--text); margin-bottom: 3px; }
