@@ -40,6 +40,10 @@ pub struct Output {
     pub zoom_steps: i32,
     pub focused: bool,
     pub changed: bool,
+    /// char range of the lines on screen
+    pub visible: (usize, usize),
+    /// right-click: char index under the pointer and the screen position
+    pub right_click: Option<(usize, Pos2)>,
 }
 
 /// One row on screen (a whole line, or a part of it when word wrap breaks it).
@@ -74,6 +78,8 @@ pub struct Editor {
     max_line_px: f32,
     /// A char without a glyph in the loaded fonts was seen: the app loads fallback fonts once.
     pub missing_glyph: bool,
+    /// misspelled words to underline (char ranges), set by the app before drawing
+    pub spell: Vec<(usize, usize)>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -105,6 +111,7 @@ impl Editor {
             want_focus: true,
             max_line_px: 0.0,
             missing_glyph: false,
+            spell: Vec::new(),
         }
     }
 
@@ -448,6 +455,10 @@ impl Editor {
             }
         }
 
+        if let (Some(f), Some(l)) = (rows.first(), rows.last()) {
+            out.visible = (f.line_start, doc.line_end(l.line));
+        }
+
         // ---------- scrollbars ----------
         let vbar = Rect::from_min_max(pos2(full.right() - BAR, full.top()), pos2(full.right(), full.bottom() - if has_hbar { BAR } else { 0.0 }));
         let vbar_resp = ui.interact(vbar, self.id.with("vbar"), Sense::click_and_drag());
@@ -515,6 +526,19 @@ impl Editor {
             }
             if max_x > 0.0 {
                 hbar_info = Some(hthumb);
+            }
+        }
+
+        // ---------- right-click ----------
+        if resp.secondary_clicked() {
+            if let Some(p) = resp.interact_pointer_pos() {
+                let hit = self.hit(&ctx, st, doc, &rows, text_rect, p, wrap_w);
+                // like Notepad: right-clicking outside the selection moves the caret there
+                if doc.sel.is_empty() || hit < doc.sel.start() || hit > doc.sel.end() {
+                    doc.sel = Sel::new(hit, hit);
+                }
+                ui.memory_mut(|m| m.request_focus(self.id));
+                out.right_click = Some((hit, p));
             }
         }
 
@@ -722,6 +746,28 @@ impl Editor {
             for (sx, s) in segs {
                 let g = text_painter.layout_no_wrap(s, st.font.clone(), st.text);
                 text_painter.galley(pos2(x0 + sx, r.y), g, st.text);
+            }
+
+            // spelling: red wavy line under misspelled words
+            for &(ms, me) in self.spell.iter() {
+                if me <= abs_s || ms >= abs_e {
+                    continue;
+                }
+                let a = ms.max(abs_s) - r.line_start;
+                let b = me.min(abs_e) - r.line_start;
+                if let (Some(xa), Some(xb)) = (col_x(a.max(draw_s)), col_x(b.min(drawn_end))) {
+                    let y = r.y + row_h - 2.5;
+                    let mut pts = Vec::new();
+                    let mut px = x0 + xa;
+                    let mut up = false;
+                    while px < x0 + xb {
+                        pts.push(pos2(px, if up { y - 1.5 } else { y + 0.5 }));
+                        px += 2.0;
+                        up = !up;
+                    }
+                    pts.push(pos2(x0 + xb, y));
+                    text_painter.add(egui::Shape::line(pts, Stroke::new(1.1, Color32::from_rgb(0xE0, 0x45, 0x45))));
+                }
             }
 
             // caret

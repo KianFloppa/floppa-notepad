@@ -144,6 +144,8 @@ mod win {
         }
         register(&installed_exe())?;
         // Start menu shortcut
+        // the shortcut was called "Floppa Notepad" before the app was renamed
+        let _ = std::fs::remove_file(start_menu_link().with_file_name("Floppa Notepad.lnk"));
         let lnk = start_menu_link();
         let script = format!(
             "$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{}');$s.TargetPath='{}';$s.WorkingDirectory='{}';$s.Description='Fast, lightweight notepad';$s.Save()",
@@ -162,7 +164,7 @@ mod win {
 
     fn start_menu_link() -> PathBuf {
         let base = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_default();
-        base.join(r"Microsoft\Windows\Start Menu\Programs\Floppa Notepad.lnk")
+        base.join(r"Microsoft\Windows\Start Menu\Programs\Floppad.lnk")
     }
 
     fn register(exe: &std::path::Path) -> Result<(), String> {
@@ -179,13 +181,13 @@ mod win {
         e(open.set_value("", &cmd))?;
 
         let (app, _) = hkcu.create_subkey(r"Software\Classes\Applications\FloppaNotepad.exe").map_err(|e| e.to_string())?;
-        e(app.set_value("FriendlyAppName", &"Floppa Notepad"))?;
+        e(app.set_value("FriendlyAppName", &"Floppad"))?;
         let (aopen, _) = app.create_subkey(r"shell\open\command").map_err(|e| e.to_string())?;
         e(aopen.set_value("", &cmd))?;
         let (types, _) = app.create_subkey("SupportedTypes").map_err(|e| e.to_string())?;
 
         let (caps, _) = hkcu.create_subkey(r"Software\FloppaNotepad\Capabilities").map_err(|e| e.to_string())?;
-        e(caps.set_value("ApplicationName", &"Floppa Notepad"))?;
+        e(caps.set_value("ApplicationName", &"Floppad"))?;
         e(caps.set_value("ApplicationDescription", &"Fast, lightweight notepad. No AI, no account, no bloat."))?;
         let (fa, _) = caps.create_subkey("FileAssociations").map_err(|e| e.to_string())?;
 
@@ -197,7 +199,7 @@ mod win {
         }
         // "Edit with Floppa Notepad" in the right-click menu of every file
         let (ctxk, _) = hkcu.create_subkey(r"Software\Classes\*\shell\FloppaNotepad").map_err(|e| e.to_string())?;
-        e(ctxk.set_value("", &"Edit with Floppa Notepad"))?;
+        e(ctxk.set_value("", &"Edit with Floppad"))?;
         e(ctxk.set_value("Icon", &format!("\"{exe_s}\",0")))?;
         let (ctxc, _) = ctxk.create_subkey("command").map_err(|e| e.to_string())?;
         e(ctxc.set_value("", &cmd))?;
@@ -206,7 +208,7 @@ mod win {
         e(reg.set_value("Floppa Notepad", &r"Software\FloppaNotepad\Capabilities"))?;
 
         let (un, _) = hkcu.create_subkey(UNINSTALL).map_err(|e| e.to_string())?;
-        e(un.set_value("DisplayName", &"Floppa Notepad"))?;
+        e(un.set_value("DisplayName", &"Floppad (Floppa Notepad)"))?;
         e(un.set_value("DisplayVersion", &crate::VERSION))?;
         e(un.set_value("Publisher", &"KianFloppa"))?;
         e(un.set_value("DisplayIcon", &format!("\"{exe_s}\",0")))?;
@@ -218,6 +220,14 @@ mod win {
         let size_kb = std::fs::metadata(exe).map(|m| (m.len() / 1024) as u32).unwrap_or(0);
         e(un.set_value("EstimatedSize", &size_kb))?;
         Ok(())
+    }
+
+    /// After the rename to Floppad: an installed copy refreshes its Start menu entry and names once.
+    pub fn refresh_after_rename() {
+        let old = start_menu_link().with_file_name("Floppa Notepad.lnk");
+        if old.exists() && same(&current_exe(), &installed_exe()) {
+            let _ = install();
+        }
     }
 
     /// Undo what older versions did to script files (.bat and others): take Floppa Notepad out of their
@@ -349,6 +359,7 @@ mod win {
         }
         unregister();
         let _ = std::fs::remove_file(start_menu_link());
+        let _ = std::fs::remove_file(start_menu_link().with_file_name("Floppa Notepad.lnk"));
         // the running exe can't delete itself: a hidden cmd does it after we exit
         let dir = install_dir();
         if dir.exists() {
@@ -407,7 +418,7 @@ mod linux {
         std::fs::write(icon_file(), crate::ICON_PNG).map_err(|e| e.to_string())?;
         std::fs::create_dir_all(desktop_file().parent().unwrap()).map_err(|e| e.to_string())?;
         let desktop = format!(
-            "[Desktop Entry]\nType=Application\nName=Floppa Notepad\nGenericName=Text Editor\nComment=Fast, lightweight notepad. No AI, no account, no bloat.\nExec=\"{}\" %F\nIcon=floppa-notepad\nTerminal=false\nCategories=Utility;TextEditor;\nMimeType=text/plain;text/x-log;text/markdown;application/json;text/csv;application/xml;text/x-ini;\nStartupWMClass=floppa-notepad\nKeywords=text;editor;notepad;\n",
+            "[Desktop Entry]\nType=Application\nName=Floppad\nGenericName=Text Editor (Floppa Notepad)\nComment=Fast, lightweight notepad. No AI, no account, no bloat.\nExec=\"{}\" %F\nIcon=floppa-notepad\nTerminal=false\nCategories=Utility;TextEditor;\nMimeType=text/plain;text/x-log;text/markdown;application/json;text/csv;application/xml;text/x-ini;\nStartupWMClass=floppa-notepad\nKeywords=text;editor;notepad;floppa;floppad;\n",
             installed_exe().display()
         );
         std::fs::write(desktop_file(), desktop).map_err(|e| e.to_string())?;

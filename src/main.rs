@@ -1,6 +1,6 @@
 #![windows_subsystem = "windows"]
 #![cfg_attr(not(windows), allow(dead_code))]
-//! Floppa Notepad - a fast, lightweight Notepad replacement for Windows and Linux.
+//! Floppad (Floppa Notepad) - a fast, lightweight Notepad replacement for Windows and Linux.
 //! No AI, no account, no bloat. https://floppanotepad.pages.dev
 
 mod app;
@@ -10,7 +10,10 @@ mod encoding;
 mod find;
 mod fonts;
 mod ipc;
+mod markdown;
+mod print;
 mod settings;
+mod spell;
 mod system;
 mod update;
 
@@ -58,7 +61,10 @@ fn parse_args() -> Args {
     }
     // older versions claimed .bat and other scripts; give them back to Windows (runs once per start, takes milliseconds)
     #[cfg(windows)]
-    std::thread::spawn(system::fix_script_types);
+    std::thread::spawn(|| {
+        system::fix_script_types();
+        system::refresh_after_rename();
+    });
     // "notepad foo bar.txt" without quotes: join the parts back if that names a real file
     if files.len() > 1 && !files.iter().all(|f| f.exists()) {
         let joined = PathBuf::from(files.iter().map(|f| f.to_string_lossy().into_owned()).collect::<Vec<_>>().join(" "));
@@ -107,7 +113,7 @@ fn main() -> eframe::Result<()> {
     };
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()
-            .with_title("Floppa Notepad")
+            .with_title("Floppad")
             .with_app_id("floppa-notepad")
             .with_inner_size([960.0, 640.0])
             .with_min_inner_size([360.0, 240.0])

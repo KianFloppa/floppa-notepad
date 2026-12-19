@@ -24,6 +24,8 @@ struct Tab {
     doc: Doc,
     loading: Option<Receiver<Result<Doc, String>>>,
     changed_on_disk: bool,
+    /// None = follow the setting for Markdown files
+    md_view: Option<bool>,
 }
 
 struct FindState {
@@ -37,6 +39,9 @@ struct FindState {
     focus: bool,
     last_refresh: Instant,
     repaint_soon: bool,
+    all_tabs: bool,
+    /// matches in the other tabs: (query, [(tab id, revision, count)])
+    others: Option<(Query, Vec<(u64, u64, usize)>)>,
 }
 
 impl Default for FindState {
@@ -52,6 +57,8 @@ impl Default for FindState {
             focus: false,
             last_refresh: Instant::now(),
             repaint_soon: false,
+            all_tabs: false,
+            others: None,
         }
     }
 }
@@ -93,9 +100,22 @@ pub struct App {
     saved_settings: Settings,
     editor: Editor,
     font_defs: egui::FontDefinitions,
+    bold_font: Option<bool>,
+    spell: Option<crate::spell::Spell>,
+    /// last check sent: (tab id, revision, visible range)
+    spell_sent: Option<(u64, u64, usize, usize)>,
+    /// misspelled ranges and the (tab id, revision) they belong to
+    spell_bad: (Option<(u64, u64)>, Vec<(usize, usize)>),
+    /// right-click menu: char index, screen position, word under it (if misspelled), suggestions
+    ctx_menu: Option<(usize, egui::Pos2, Option<(usize, usize, String)>, Option<Vec<String>>)>,
+    last_visible: (usize, usize),
+    /// Linux print dialog: printers, chosen one, copies
+    #[allow(dead_code)]
+    print_dlg: Option<(Vec<String>, usize, u32)>,
     applied_font: String,
     fallbacks: bool,
     find: FindState,
+    md: Option<crate::markdown::Rendered>,
     hay: Option<(u64, u64, String)>,
     dialogs: Vec<Dialog>,
     page: Page,
@@ -133,8 +153,16 @@ impl App {
             editor: Editor::new(),
             applied_font: String::new(),
             font_defs,
+            bold_font: None,
+            spell: None,
+            spell_sent: None,
+            spell_bad: (None, Vec::new()),
+            ctx_menu: None,
+            last_visible: (0, 0),
+            print_dlg: None,
             fallbacks: false,
             find: FindState::default(),
+            md: None,
             hay: None,
             dialogs: Vec::new(),
             page: Page::Editor,
@@ -210,7 +238,7 @@ impl App {
         if self.tabs.len() == 1 && self.tabs[0].doc.is_empty_untitled() && !self.tabs[0].doc.is_dirty() && self.tabs[0].loading.is_none() {
             self.tabs.clear();
         }
-        self.tabs.push(Tab { id, doc, loading, changed_on_disk: false });
+        self.tabs.push(Tab { id, doc, loading, changed_on_disk: false, md_view: None });
         self.active = self.tabs.len() - 1;
         self.page = Page::Editor;
         self.schedule_session();
@@ -453,7 +481,7 @@ impl App {
             doc.top_line = st.top_line.min(doc.rope.len_lines().saturating_sub(1));
             let id = self.next_id;
             self.next_id += 1;
-            self.tabs.push(Tab { id, doc, loading: None, changed_on_disk: false });
+            self.tabs.push(Tab { id, doc, loading: None, changed_on_disk: false, md_view: None });
         }
         self.active = s.active.min(self.tabs.len().saturating_sub(1));
     }
@@ -577,6 +605,7 @@ impl App {
             }
             ctx.set_fonts(self.font_defs.clone());
             self.editor.reset_fonts();
+            self.bold_font = None;
         }
         if self.editor.missing_glyph && !self.fallbacks {
             self.fallbacks = true;
@@ -668,6 +697,16 @@ impl App {
         self.find.open = true;
         self.refresh_matches();
         self.find.open = was_open;
+        if self.find.all_tabs && self.tabs.len() > 1 {
+            let sel = self.cur().doc.sel;
+            let ms = &self.find.matches;
+            let at_last = ms.is_empty() || if forward { ms.iter().all(|(s, _)| *s < sel.end()) } else { ms.iter().all(|(_, e)| *e > sel.start()) };
+            if at_last {
+                if self.jump_other_tab(forward) {
+                    return;
+                }
+            }
+        }
         if self.find.matches.is_empty() {
             self.toast(format!("Can't find \"{}\"", self.find.query.text));
             return;
@@ -699,6 +738,310 @@ impl App {
         };
         if wrapped {
             self.toast("Search started again from the other end".into());
+        }
+    }
+
+    /// Next (or previous) tab after the current one that has a match; selects its first (or last) match.
+    fn jump_other_tab(&mut self, forward: bool) -> bool {
+        let Ok(m) = Matcher::new(&self.find.query) else { return false };
+        let n = self.tabs.len();
+        for step in 1..n {
+            let i = if forward { (self.active + step) % n } else { (self.active + n - step) % n };
+            if self.tabs[i].loading.is_some() {
+                continue;
+            }
+            let hay = self.tabs[i].doc.rope.to_string();
+            let found = m.all(&hay, MAX_MATCHES);
+            let pick = if forward { found.first() } else { found.last() };
+            if let Some(&(bs, be)) = pick {
+                let mut conv = ByteToChar::new(&hay);
+                let (cs, ce) = (conv.conv(bs), conv.conv(be));
+                self.active = i;
+                let d = &mut self.tabs[i].doc;
+                d.sel = Sel::new(cs, ce);
+                d.reveal = true;
+                d.want_x = None;
+                self.find.key = None;
+                self.refresh_matches();
+                return true;
+            }
+        }
+        false
+    }
+
+    /// How many matches the other tabs have (cached per tab revision).
+    fn other_tabs_count(&mut self) -> usize {
+        let q = self.find.query.clone();
+        if q.text.is_empty() {
+            return 0;
+        }
+        let Ok(m) = Matcher::new(&q) else { return 0 };
+        let mut cache = match self.find.others.take() {
+            Some((cq, c)) if cq == q => c,
+            _ => Vec::new(),
+        };
+        let mut total = 0;
+        let mut fresh = Vec::new();
+        for (i, t) in self.tabs.iter().enumerate() {
+            if i == self.active || t.loading.is_some() {
+                continue;
+            }
+            let rev = t.doc.revision;
+            let c = match cache.iter().find(|c| c.0 == t.id && c.1 == rev) {
+                Some(c) => c.2,
+                None if t.doc.len() <= 8 << 20 => m.all(&t.doc.rope.to_string(), MAX_MATCHES).len(),
+                None => 0,
+            };
+            total += c;
+            fresh.push((t.id, rev, c));
+        }
+        cache = fresh;
+        self.find.others = Some((q, cache));
+        total
+    }
+
+    /// Spell check bookkeeping for the active tab: start the checker, send the visible lines, take results.
+    fn spell_frame(&mut self, ctx: &egui::Context) {
+        if !self.settings.spell_check || self.tabs[self.active].doc.len() > 8 << 20 {
+            self.editor.spell.clear();
+            if !self.settings.spell_check {
+                self.spell = None;
+                self.spell_sent = None;
+            }
+            return;
+        }
+        if self.spell.is_none() {
+            self.spell = Some(crate::spell::Spell::start(self.settings.spell_lang.clone(), ctx.clone()));
+            self.spell_sent = None;
+        }
+        let i = self.active;
+        let (id, rev) = (self.tabs[i].id, self.tabs[i].doc.revision);
+        for r in self.spell.as_mut().unwrap().poll() {
+            match r {
+                crate::spell::Resp::Checked { key, bad, .. } => {
+                    if key.0 == id {
+                        self.spell_bad = (Some(key), bad);
+                    }
+                }
+                crate::spell::Resp::Suggestions(w, list) => {
+                    if let Some(m) = &mut self.ctx_menu {
+                        if m.2.as_ref().map(|x| x.2 == w).unwrap_or(false) {
+                            m.3 = Some(list);
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        // check a bit more than what's on screen, so scrolling doesn't flash
+        let d = &self.tabs[i].doc;
+        let (vs, ve) = self.last_visible;
+        let l0 = d.line_of(vs.min(d.len())).saturating_sub(20);
+        let l1 = (d.line_of(ve.min(d.len())) + 40).min(d.rope.len_lines().saturating_sub(1));
+        let (a, b) = (d.line_start(l0), d.line_end(l1));
+        if self.spell_sent != Some((id, rev, a, b)) {
+            self.spell_sent = Some((id, rev, a, b));
+            let text = d.rope.slice(a..b).to_string();
+            self.spell.as_ref().unwrap().send(crate::spell::Req::Check { key: (id, rev), base: a, text });
+        }
+        if self.spell_bad.0.map(|k| k.0) != Some(id) {
+            self.editor.spell.clear();
+            return;
+        }
+        // don't mark the word being typed right now
+        let head = d.sel.head;
+        let fresh = self.spell_bad.0 == Some((id, rev));
+        self.editor.spell = self.spell_bad.1.iter().copied().filter(|&(s, e)| fresh && !(s <= head && head <= e) || !fresh && e < head.saturating_sub(1) || !fresh && s > head + 1).collect();
+    }
+
+    /// Right-click menu in the text: spelling suggestions (if any), then the usual edit actions.
+    fn context_menu_ui(&mut self, ctx: &egui::Context) {
+        let Some((_, pos, word, sugg)) = self.ctx_menu.clone() else { return };
+        let mut close = false;
+        let area = egui::Area::new(egui::Id::unique("text-menu")).order(egui::Order::Foreground).fixed_pos(pos).constrain(true).show(ctx, |ui| {
+            egui::Frame::menu(ui.style()).show(ui, |ui| {
+                ui.set_min_width(190.0);
+                ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
+                let w = &mut ui.visuals_mut().widgets;
+                w.inactive.weak_bg_fill = Color32::TRANSPARENT;
+                w.inactive.bg_stroke = Stroke::NONE;
+                ui.spacing_mut().item_spacing.y = 2.0;
+                ui.with_layout(Layout::top_down_justified(Align::LEFT), |ui| {
+                if let Some((s, e, w)) = &word {
+                    match &sugg {
+                        None => {
+                            ui.label(RichText::new("Looking for suggestions...").weak());
+                        }
+                        Some(list) if list.is_empty() => {
+                            ui.label(RichText::new("No suggestions").weak());
+                        }
+                        Some(list) => {
+                            for sug in list {
+                                if ui.button(RichText::new(sug).strong()).clicked() {
+                                    let d = &mut self.cur().doc;
+                                    d.replace(*s, *e, sug, EditKind::Other, None);
+                                    d.break_undo_group();
+                                    close = true;
+                                }
+                            }
+                        }
+                    }
+                    if ui.button(format!("Add \"{w}\" to dictionary")).clicked() {
+                        if let Some(sp) = &self.spell {
+                            sp.send(crate::spell::Req::Add(w.clone()));
+                        }
+                        self.spell_sent = None;
+                        close = true;
+                    }
+                    if ui.button("Ignore").clicked() {
+                        if let Some(sp) = &self.spell {
+                            sp.send(crate::spell::Req::Ignore(w.clone()));
+                        }
+                        self.spell_sent = None;
+                        close = true;
+                    }
+                    ui.separator();
+                }
+                let (can_undo, has_sel) = {
+                    let d = &self.tabs[self.active].doc;
+                    (d.can_undo(), !d.sel.is_empty())
+                };
+                if ui.add_enabled(can_undo, Button::new("Undo").shortcut_text("Ctrl+Z")).clicked() {
+                    self.cur().doc.undo();
+                    close = true;
+                }
+                ui.separator();
+                if ui.add_enabled(has_sel, Button::new("Cut").shortcut_text("Ctrl+X")).clicked() {
+                    self.editor.want_focus = true;
+                    ui.ctx().send_viewport_cmd(ViewportCommand::RequestCut);
+                    close = true;
+                }
+                if ui.add_enabled(has_sel, Button::new("Copy").shortcut_text("Ctrl+C")).clicked() {
+                    self.editor.want_focus = true;
+                    ui.ctx().send_viewport_cmd(ViewportCommand::RequestCopy);
+                    close = true;
+                }
+                if ui.add(Button::new("Paste").shortcut_text("Ctrl+V")).clicked() {
+                    self.editor.want_focus = true;
+                    ui.ctx().send_viewport_cmd(ViewportCommand::RequestPaste);
+                    close = true;
+                }
+                if ui.add_enabled(has_sel, Button::new("Delete").shortcut_text("Del")).clicked() {
+                    let d = &mut self.cur().doc;
+                    let s = d.sel;
+                    d.replace(s.start(), s.end(), "", EditKind::Other, None);
+                    close = true;
+                }
+                ui.separator();
+                if ui.add(Button::new("Select all").shortcut_text("Ctrl+A")).clicked() {
+                    let d = &mut self.cur().doc;
+                    let n = d.len();
+                    d.sel = Sel::new(0, n);
+                    close = true;
+                }
+                });
+            });
+        });
+        // click elsewhere or Esc closes it
+        let outside = ctx.input(|i| i.pointer.any_pressed()) && !area.response.contains_pointer() && !area.response.hovered();
+        let pressed_here = ctx.input(|i| i.pointer.any_pressed()) && ctx.pointer_interact_pos().map(|p| area.response.rect.contains(p)).unwrap_or(false);
+        if close || ctx.input(|i| i.key_pressed(Key::Escape)) || (outside && !pressed_here && self.ctx_menu.as_ref().map(|m| m.1) == Some(pos) && area.response.rect.area() > 0.0 && !ctx.input(|i| i.pointer.secondary_pressed())) {
+            self.ctx_menu = None;
+            self.editor.want_focus = true;
+        }
+    }
+
+    fn print_title(&self) -> String {
+        let d = &self.tabs[self.active].doc;
+        d.path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "Untitled".into())
+    }
+
+    fn print(&mut self) {
+        if self.tabs[self.active].loading.is_some() {
+            return;
+        }
+        #[cfg(windows)]
+        {
+            let title = self.print_title();
+            let d = &self.tabs[self.active].doc;
+            let text = d.rope.to_string();
+            let sel = d.selected_text();
+            let sel = if sel.is_empty() { None } else { Some(sel.as_str()) };
+            if let Err(e) = crate::print::print(&title, &text, sel, &self.settings.font, self.settings.tab_width.max(1)) {
+                self.error("Couldn't print", &e);
+            }
+        }
+        #[cfg(not(windows))]
+        {
+            let list = crate::print::printers();
+            if list.is_empty() {
+                self.error("No printer", "No printer is set up on this computer (CUPS shows none).");
+            } else {
+                self.print_dlg = Some((list, 0, 1));
+            }
+        }
+    }
+
+    #[cfg(not(windows))]
+    fn print_dialog_ui(&mut self, ctx: &egui::Context) {
+        let Some((list, mut pick, mut copies)) = self.print_dlg.take() else { return };
+        let mut keep = true;
+        let mut go = false;
+        egui::Modal::new(egui::Id::unique("print-dlg")).show(ctx, |ui| {
+            ui.set_width(340.0);
+            ui.heading("Print");
+            ui.add_space(6.0);
+            egui::ComboBox::from_label("Printer").selected_text(list[pick].clone()).show_ui(ui, |ui| {
+                for (i, p) in list.iter().enumerate() {
+                    ui.selectable_value(&mut pick, i, p);
+                }
+            });
+            ui.add(egui::DragValue::new(&mut copies).range(1..=99).prefix("Copies: "));
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.add(Button::new(RichText::new("Print").color(Color32::WHITE)).fill(ACCENT)).clicked() {
+                    go = true;
+                }
+                if ui.button("Cancel").clicked() || ui.input(|i| i.key_pressed(Key::Escape)) {
+                    keep = false;
+                }
+            });
+        });
+        if go {
+            let title = self.print_title();
+            let d = &self.tabs[self.active].doc;
+            let sel = d.selected_text();
+            let text = if sel.is_empty() { d.rope.to_string() } else { sel };
+            match crate::print::print_to(&list[pick], &title, &text, copies) {
+                Ok(()) => self.toast(format!("Sent to {}", list[pick])),
+                Err(e) => self.error("Couldn't print", &e),
+            }
+            return;
+        }
+        if keep {
+            self.print_dlg = Some((list, pick, copies));
+        }
+    }
+
+    fn is_markdown(&self, i: usize) -> bool {
+        self.tabs[i].doc.path.as_ref().and_then(|p| p.extension()).map(|e| {
+            let e = e.to_string_lossy().to_ascii_lowercase();
+            e == "md" || e == "markdown" || e == "mdown" || e == "mkd"
+        }).unwrap_or(false)
+    }
+
+    /// Is the active tab showing the formatted Markdown view?
+    fn md_formatted(&self) -> bool {
+        let i = self.active;
+        self.is_markdown(i) && self.tabs[i].md_view.unwrap_or(self.settings.markdown_formatted)
+    }
+
+    fn set_md_formatted(&mut self, on: bool) {
+        let i = self.active;
+        self.tabs[i].md_view = Some(on);
+        self.settings.markdown_formatted = on;
+        if !on {
+            self.editor.want_focus = true;
         }
     }
 
@@ -946,6 +1289,13 @@ impl App {
         if hit(c, Key::O) {
             self.open_dialog();
         }
+        if hit(c, Key::P) {
+            self.print();
+        }
+        if hit(cs, Key::M) && self.is_markdown(self.active) {
+            let f = self.md_formatted();
+            self.set_md_formatted(!f);
+        }
         if hit(Modifiers::COMMAND | Modifiers::ALT, Key::S) {
             self.save_all();
         } else if hit(cs, Key::S) {
@@ -1180,6 +1530,10 @@ impl App {
                     self.save_all();
                 }
                 ui.separator();
+                if item(ui, "Print...", "Ctrl+P") {
+                    self.print();
+                }
+                ui.separator();
                 let has_path = self.tabs[self.active].doc.path.is_some();
                 if ui.add_enabled(has_path, Button::new("Reload from disk")).clicked() {
                     let i = self.active;
@@ -1316,6 +1670,13 @@ impl App {
                 ui.checkbox(&mut self.settings.word_wrap, "Word wrap").on_hover_text("Alt+Z");
                 ui.checkbox(&mut self.settings.line_numbers, "Line numbers");
                 ui.checkbox(&mut self.settings.status_bar, "Status bar");
+                ui.checkbox(&mut self.settings.spell_check, "Spell check");
+                if self.is_markdown(self.active) {
+                    let mut f = self.md_formatted();
+                    if ui.checkbox(&mut f, "Formatted Markdown").on_hover_text("Ctrl+Shift+M").changed() {
+                        self.set_md_formatted(f);
+                    }
+                }
                 ui.checkbox(&mut self.settings.show_whitespace, "Show spaces and tabs");
                 ui.checkbox(&mut self.settings.highlight_line, "Highlight current line");
                 ui.separator();
@@ -1375,7 +1736,16 @@ impl App {
             changed |= ui.toggle_value(&mut self.find.query.match_case, "Aa").on_hover_text("Match case").changed();
             changed |= ui.toggle_value(&mut self.find.query.whole_word, "Whole word").changed();
             changed |= ui.toggle_value(&mut self.find.query.regex, ".*").on_hover_text("Regular expression").changed();
+            if self.tabs.len() > 1 {
+                ui.toggle_value(&mut self.find.all_tabs, "All tabs").on_hover_text("Next and Previous also go through your other tabs");
+            }
             ui.label(info);
+            if self.find.all_tabs && self.tabs.len() > 1 && self.find.error.is_none() && !self.find.query.text.is_empty() {
+                let o = self.other_tabs_count();
+                if o > 0 {
+                    ui.label(RichText::new(format!("+ {o} in other tabs")).weak());
+                }
+            }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if ui.button("Close").on_hover_text("Esc").clicked() {
                     self.find.open = false;
@@ -1452,6 +1822,15 @@ impl App {
                 ui.label(format!("{} characters", fmt_num(len)));
             }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if self.is_markdown(i) {
+                    let f = self.md_formatted();
+                    if ui.selectable_label(!f, "Plain text").on_hover_text("Edit the Markdown text").clicked() {
+                        self.set_md_formatted(false);
+                    }
+                    if ui.selectable_label(f, "Formatted").on_hover_text("Show headings, bold text, lists and links (Ctrl+Shift+M)").clicked() {
+                        self.set_md_formatted(true);
+                    }
+                }
                 ui.menu_button(enc.label(), |ui| {
                     ui.label(RichText::new("Save with encoding").weak());
                     for e in Encoding::ALL {
@@ -1530,6 +1909,27 @@ impl App {
                     ui.checkbox(&mut self.settings.line_numbers, "Line numbers");
                     ui.checkbox(&mut self.settings.highlight_line, "Highlight the line with the cursor");
                     ui.checkbox(&mut self.settings.show_whitespace, "Show spaces and tabs");
+                    ui.checkbox(&mut self.settings.spell_check, "Spell check (red wavy line under words that look misspelled)");
+                    if self.settings.spell_check {
+                        if let Some(sp) = &self.spell {
+                            if let Some(e) = &sp.failed {
+                                ui.label(RichText::new(e.clone()).weak());
+                            } else if !sp.langs.is_empty() {
+                                let mut pick = sp.lang.clone();
+                                egui::ComboBox::from_label("Spelling language").selected_text(pick.clone()).show_ui(ui, |ui| {
+                                    for l in sp.langs.clone() {
+                                        ui.selectable_value(&mut pick, l.clone(), l);
+                                    }
+                                });
+                                if pick != sp.lang {
+                                    self.settings.spell_lang = pick;
+                                    self.spell = None; // restarts with the new language
+                                    self.spell_sent = None;
+                                }
+                            }
+                        }
+                        ui.label(RichText::new(if cfg!(windows) { "Uses the spell checker built into Windows and the languages Windows has." } else { "Uses the dictionaries installed on this system (Hunspell)." }).weak().small());
+                    }
                     ui.checkbox(&mut self.settings.auto_indent, "Keep the indentation on a new line");
                     ui.checkbox(&mut self.settings.caret_blink, "Blinking cursor");
                     ui.horizontal(|ui| {
@@ -1578,7 +1978,7 @@ impl App {
                         let tex = app_icon(ui.ctx());
                         ui.add(egui::Image::new((tex.id(), vec2(48.0, 48.0))));
                         ui.vertical(|ui| {
-                            ui.label(RichText::new(format!("Floppa Notepad {}", crate::VERSION)).strong().size(16.0));
+                            ui.label(RichText::new(format!("Floppad {}", crate::VERSION)).strong().size(16.0));
                             ui.label("Fast, lightweight notepad. No AI, no account, no bloat.");
                             ui.label(RichText::new("Free and open source (MIT license). Made by KianFloppa.").weak());
                         });
@@ -1599,7 +1999,7 @@ impl App {
                     if ui.add(b).clicked() {
                         system::open_url(crate::PATREON);
                     }
-                    ui.label(RichText::new("Floppa Notepad stays free. Support on Patreon helps me keep working on my projects.").weak().small());
+                    ui.label(RichText::new("Floppad stays free. Support on Patreon helps me keep working on my projects.").weak().small());
                 });
             });
         });
@@ -1613,20 +2013,20 @@ impl App {
             row(ui, "1. Install", if st.installed { "Installed for this user." } else { "Copies the app to your programs folder, adds it to the Start menu and \"Open with\"." }, |ui| {
                 let label = if st.installed && st.running_installed { "Reinstall" } else if st.installed { "Update installed copy" } else { "Install" };
                 if ui.add_enabled(!busy, Button::new(label)).clicked() {
-                    self.run_sys(|| system::install().map(|_| "Installed. Floppa Notepad is in your Start menu now.".to_string()));
+                    self.run_sys(|| system::install().map(|_| "Installed. Floppad is in your Start menu now.".to_string()));
                 }
             });
-            row(ui, "2. Default for text files", "Windows lets only you change the default app. This opens the right Settings page: pick Floppa Notepad for .txt.", |ui| {
+            row(ui, "2. Default for text files", "Windows lets only you change the default app. This opens the right Settings page: pick Floppad for .txt.", |ui| {
                 if ui.add_enabled(st.installed && !busy, Button::new("Open default apps")).clicked() {
                     system::open_default_apps();
                 }
             });
             let red_text = if st.redirect_points_here {
-                "On. Anything that starts notepad.exe opens Floppa Notepad."
+                "On. Anything that starts notepad.exe opens Floppad."
             } else if st.notepad_redirected {
                 "notepad.exe is already redirected to another program."
             } else {
-                "Anything that starts notepad.exe (Run, scripts, other apps) opens Floppa Notepad instead. Needs admin once. Can be undone any time."
+                "Anything that starts notepad.exe (Run, scripts, other apps) opens Floppad instead. Needs admin once. Can be undone any time."
             };
             row(ui, "3. Replace notepad.exe", red_text, |ui| {
                 if st.redirect_points_here {
@@ -1641,7 +2041,7 @@ impl App {
                 } else if ui.add_enabled(st.installed && !busy, Button::new("Replace")).clicked() {
                     self.dialogs.push(Dialog::Confirm {
                         title: "Replace notepad.exe?".into(),
-                        text: "Windows will ask for admin permission once. Nothing of Windows is deleted: this sets the same redirect Notepad++ uses, and \"Undo\" here (or uninstalling Floppa Notepad) removes it again.".into(),
+                        text: "Windows will ask for admin permission once. Nothing of Windows is deleted: this sets the same redirect Notepad++ uses, and \"Undo\" here (or uninstalling Floppad) removes it again.".into(),
                         ok: "Replace".into(),
                         action: ConfirmAction::Redirect(true),
                     });
@@ -1691,12 +2091,12 @@ impl App {
             let st = self.sys.clone();
             row(ui, "1. Install", if st.installed { "Installed in ~/.local/bin, with an app menu entry." } else { "Copies the app to ~/.local/bin and adds it to your app menu." }, |ui| {
                 if ui.add_enabled(!busy, Button::new(if st.installed { "Reinstall" } else { "Install" })).clicked() {
-                    self.run_sys(|| system::install().map(|_| "Installed. Floppa Notepad is in your app menu now.".to_string()));
+                    self.run_sys(|| system::install().map(|_| "Installed. Floppad is in your app menu now.".to_string()));
                 }
             });
-            row(ui, "2. Default for text files", "Opens plain text files with Floppa Notepad (uses xdg-mime).", |ui| {
+            row(ui, "2. Default for text files", "Opens plain text files with Floppad (uses xdg-mime).", |ui| {
                 if ui.add_enabled(!busy, Button::new("Make default")).clicked() {
-                    self.run_sys(|| system::set_default_for_text().map(|_| "Floppa Notepad now opens text files.".to_string()));
+                    self.run_sys(|| system::set_default_for_text().map(|_| "Floppad now opens text files.".to_string()));
                 }
             });
             if st.installed {
@@ -1865,7 +2265,7 @@ impl App {
         #[cfg(windows)]
         match act {
             ConfirmAction::Redirect(on) => self.run_sys(move || {
-                system::set_notepad_redirect(on).map(|_| if on { "Done: notepad.exe now opens Floppa Notepad.".into() } else { "Done: notepad.exe opens the Windows Notepad again.".into() })
+                system::set_notepad_redirect(on).map(|_| if on { "Done: notepad.exe now opens Floppad.".into() } else { "Done: notepad.exe opens the Windows Notepad again.".into() })
             }),
             ConfirmAction::RemoveStoreNotepad => self.run_sys(|| system::remove_store_notepad().map(|_| "The Windows Notepad app was removed for your user.".into())),
         }
@@ -1961,10 +2361,11 @@ impl eframe::App for App {
             });
         }
         if let Some(info) = self.upd.available.clone() {
-            egui::Panel::top("update").frame(egui::Frame::new().fill(Color32::from_rgba_unmultiplied(0xE0, 0x6C, 0x4C, 0x30)).inner_margin(Margin::symmetric(10, 6))).show(root, |ui| {
+            let dark = ctx.style_of(ctx.theme()).visuals.dark_mode;
+            let fill = if dark { Color32::from_rgb(0x2A, 0x2C, 0x31) } else { Color32::from_rgb(0xEC, 0xEE, 0xF1) };
+            egui::Panel::top("update").frame(egui::Frame::new().fill(fill).inner_margin(Margin::symmetric(12, 6))).show(root, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(format!("Floppa Notepad {} is out.", info.version)).strong());
-                    ui.label(info.notes.clone());
+                    // buttons first (right side), so they always stay visible; the text gets what's left
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if self.upd.installing.is_some() {
                             ui.spinner();
@@ -1983,6 +2384,16 @@ impl eframe::App for App {
                                 self.upd.installing = Some(rx);
                             }
                         }
+                        ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                            ui.label(RichText::new(format!("Update available: Floppad {}", info.version)).strong());
+                            if !info.notes.is_empty() {
+                                ui.add(egui::Label::new(RichText::new("What's new").weak().underline()).sense(egui::Sense::hover()).truncate())
+                                    .on_hover_ui(|ui| {
+                                        ui.set_max_width(420.0);
+                                        ui.label(info.notes.clone());
+                                    });
+                            }
+                        });
                     });
                 });
                 if let Some(m) = &self.upd.message {
@@ -2016,6 +2427,42 @@ impl eframe::App for App {
                 });
                 return;
             }
+            if self.md_formatted() && !self.find.open {
+                let key = (self.tabs[i].id, self.tabs[i].doc.revision);
+                if self.md.as_ref().map(|m| m.key) != Some(key) {
+                    let src = self.tabs[i].doc.rope.to_string();
+                    self.md = Some(crate::markdown::parse(&src, key));
+                }
+                let v = ui.visuals();
+                let colors = crate::markdown::Colors {
+                    text: est.text,
+                    weak: v.weak_text_color(),
+                    accent: ACCENT,
+                    code_bg: if v.dark_mode { Color32::from_gray(48) } else { Color32::from_gray(232) },
+                    bold: false,
+                };
+                let base = est.font.size.max(12.0);
+                if self.bold_font.is_none() {
+                    // the new font only exists from the next frame on
+                    self.bold_font = Some(false);
+                    if fonts::add_bold(&ctx, &mut self.font_defs) {
+                        ctx.request_repaint();
+                    }
+                } else if self.bold_font == Some(false) {
+                    self.bold_font = Some(self.font_defs.families.contains_key(&egui::FontFamily::Name("bold".into())));
+                }
+                let colors = crate::markdown::Colors { bold: self.bold_font == Some(true), ..colors };
+                if let Some(off) = crate::markdown::show(ui, self.md.as_ref().unwrap(), base, &colors) {
+                    // double-click: edit the text right there
+                    let d = &mut self.tabs[i].doc;
+                    let ch = d.rope.byte_to_char(off.min(d.rope.len_bytes()));
+                    d.sel = Sel::new(ch, ch);
+                    d.reveal = true;
+                    self.set_md_formatted(false);
+                }
+                return;
+            }
+            self.md = None;
             let matches = std::mem::take(&mut self.find.matches);
             let active = self.current_match_index_in(&matches);
             let modal_open = !self.dialogs.is_empty();
@@ -2023,8 +2470,17 @@ impl eframe::App for App {
                 // keep typing away from the editor while a dialog is up
                 ui.disable();
             }
+            self.spell_frame(ui.ctx());
             let out = self.editor.show(ui, &mut self.tabs[i].doc, &est, if self.find.open { &matches } else { &[] }, active);
             self.find.matches = matches;
+            self.last_visible = out.visible;
+            if let Some((idx, pos)) = out.right_click {
+                let word = self.spell_bad.1.iter().find(|(s, e)| *s <= idx && idx <= *e).map(|&(s, e)| (s, e, self.tabs[i].doc.rope.slice(s..e).to_string()));
+                if let (Some(w), Some(sp)) = (&word, &self.spell) {
+                    sp.send(crate::spell::Req::Suggest(w.2.clone()));
+                }
+                self.ctx_menu = Some((idx, pos, word, None));
+            }
             if out.zoom_steps != 0 {
                 self.zoom(out.zoom_steps);
             }
@@ -2033,7 +2489,10 @@ impl eframe::App for App {
             }
         });
 
+        self.context_menu_ui(&ctx);
         self.dialogs_ui(&ctx);
+        #[cfg(not(windows))]
+        self.print_dialog_ui(&ctx);
 
         // toast
         if let Some((msg, t)) = &self.toast {
@@ -2053,7 +2512,7 @@ impl eframe::App for App {
 
         // window title
         let t = &self.tabs[self.active];
-        let title = format!("{}{} - Floppa Notepad", if t.doc.is_dirty() && !t.doc.is_empty_untitled() { "*" } else { "" }, t.doc.title());
+        let title = format!("{}{} - Floppad", if t.doc.is_dirty() && !t.doc.is_empty_untitled() { "*" } else { "" }, t.doc.title());
         if title != self.title {
             ctx.send_viewport_cmd(ViewportCommand::Title(title.clone()));
             self.title = title;

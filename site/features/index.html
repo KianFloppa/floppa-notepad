@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Features – Floppa Notepad</title>
-<meta name="description" content="Tabs that keep unsaved text, find and replace with regex, huge files, every Notepad encoding, line tools, light and dark mode. No AI, no account.">
+<title>Features – Floppad</title>
+<meta name="description" content="Tabs that keep unsaved text, find in all tabs, spell check, Markdown view, printing, huge files, every Notepad encoding. No AI, no account.">
 <link rel="canonical" href="https://floppanotepad.pages.dev/features/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Floppa Notepad">
-<meta property="og:title" content="Features – Floppa Notepad">
-<meta property="og:description" content="Tabs that keep unsaved text, find and replace with regex, huge files, every Notepad encoding, line tools, light and dark mode. No AI, no account.">
+<meta property="og:site_name" content="Floppad">
+<meta property="og:title" content="Features – Floppad">
+<meta property="og:description" content="Tabs that keep unsaved text, find in all tabs, spell check, Markdown view, printing, huge files, every Notepad encoding. No AI, no account.">
 <meta property="og:url" content="https://floppanotepad.pages.dev/features/">
 <meta property="og:image" content="https://floppanotepad.pages.dev/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Floppa Notepad: a fast notepad without AI or bloat">
+<meta property="og:image:alt" content="Floppad: a fast notepad without AI or bloat">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1a1d21">
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -22,12 +22,12 @@
 <link rel="preload" href="/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=5c0b101cc9">
 <link rel="stylesheet" href="/assets/kf-footer.css?v=08cb78d0fd">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Floppa Notepad", "item": "https://floppanotepad.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Features", "item": "https://floppanotepad.pages.dev/features/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Floppad", "item": "https://floppanotepad.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Features", "item": "https://floppanotepad.pages.dev/features/"}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-<a class="brand" href="/"><img src="/icon.png" alt="" width="32" height="32">FLOPPA <span>NOTEPAD</span></a>
+<a class="brand" href="/"><img src="/icon.png" alt="" width="32" height="32">FLOPP<span>AD</span></a>
 <nav aria-label="Main"><a href="/features/" aria-current="page">Features</a><a href="/replace-windows-notepad/">Replace Windows Notepad</a><a href="/patch-notes/">Patch notes</a></nav>
 <a class="top-dl" href="/download/">Download</a>
 </div></header>
@@ -36,9 +36,9 @@
 <h1>Features</h1>
 <p class="lede">Everything you use Notepad for, a few things you wished it had, and nothing that gets in the way.</p>
 <h2 id="fast">Fast, also with huge files</h2>
-<p>Floppa Notepad is a small native app written in Rust. Text is kept in a rope (a tree of small pieces), so typing in the middle of a giant file is as quick as in a tiny one, and only the lines on screen are ever laid out and drawn. Files over 4 MB open in the background while the window stays usable. When nothing changes, the app does nothing at all: no animations, no background work.</p>
+<p>Floppad is a small native app written in Rust. Text is kept in a rope (a tree of small pieces), so typing in the middle of a giant file is as quick as in a tiny one, and only the lines on screen are ever laid out and drawn. Files over 4 MB open in the background while the window stays usable. When nothing changes, the app does nothing at all: no animations, no background work.</p>
 <h2 id="noai">No AI, no account, no bloat</h2>
-<p>No writing assistant, no sign-in, no ads, no tracking, and no clickable formatting in your text files. The only time it goes online is a small daily update check, which you can switch off.</p>
+<p>No writing assistant, no sign-in, no ads, no tracking, and plain text stays plain text. The only time it goes online is a small daily update check, which you can switch off.</p>
 <h2 id="tabs">Tabs and sessions</h2>
 <ul class="ticks">
 <li><b>Tabs</b><span>Ctrl+N for a new tab, Ctrl+W to close, Ctrl+Tab to switch, middle-click a tab to close it.</span></li>
@@ -47,7 +47,13 @@
 <li><b>Drag and drop</b><span>Drop files on the window to open them.</span></li>
 </ul>
 <h2 id="find">Find and replace</h2>
-<p>Ctrl+F finds, Ctrl+H replaces, F3 and Shift+F3 jump between matches. Every match is highlighted, with a count. Match case, whole word and regular expressions (with $1, $2 groups in the replacement). Replace all is one undo step.</p>
+<p>Ctrl+F finds, Ctrl+H replaces, F3 and Shift+F3 jump between matches. Every match is highlighted, with a count. Match case, whole word and regular expressions (with $1, $2 groups in the replacement). Replace all is one undo step. Turn on <b>All tabs</b> and Next and Previous go through every open tab. Save all is Ctrl+Alt+S.</p>
+<h2 id="markdown">Markdown</h2>
+<p>Markdown files (.md) open formatted: headings, bold and italic text, lists, checkboxes, quotes, code, tables and clickable links. Switch between <b>Formatted</b> and <b>Plain text</b> in the status bar or with Ctrl+Shift+M; double-click a paragraph to edit it right there.</p>
+<h2 id="spelling">Spell check</h2>
+<p>Off until you switch it on (View menu). Words that look misspelled get a red wavy line; right-click for suggestions, Add to dictionary or Ignore. It skips file names, web addresses, code-like words and acronyms. No dictionaries are bundled: on Windows it uses the spell checker built into Windows with the languages you have, on Linux the Hunspell dictionaries already on your system.</p>
+<h2 id="print">Printing</h2>
+<p>Ctrl+P opens the normal Windows print dialog, so every printer and Microsoft Print to PDF works. Pages get the file name at the top and the page number at the bottom, like Notepad, and long lines wrap. Print just the selection or a range of pages. On Linux it prints through CUPS.</p>
 <h2>Editing</h2>
 <ul class="ticks">
 <li><b>Undo and redo</b><span>Per word, not per letter, as far back as you need. Undoing back to the saved text marks the tab as saved again.</span></li>
@@ -67,7 +73,7 @@
 <h2>Good to know</h2>
 <ul class="ticks">
 <li><b>Settings</b><span>Saved in <code>%APPDATA%\FloppaNotepad</code> on Windows and <code>~/.config/floppa-notepad</code> on Linux.</span></li>
-<li><b>Printing</b><span>Not built in yet. It's on the list.</span></li>
+<li><b>Right-click menu</b><span>Undo, cut, copy, paste, delete and select all, plus spelling suggestions when spell check is on.</span></li>
 </ul>
 </div>
 </main>

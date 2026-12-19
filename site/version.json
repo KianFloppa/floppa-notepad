@@ -1,13 +1,13 @@
 {
-  "version": "1.0.1",
-  "notes": "Fixed: .bat, .cmd, .ps1 and .reg files run again when you double-click them. Floppa Notepad no longer takes them over; use right-click, Edit with Floppa Notepad to edit them.",
+  "version": "1.1.0",
+  "notes": "Now called Floppad (still Floppa Notepad too), with a new icon. New: spell check (off until you switch it on in the View menu), formatted Markdown view, printing (Ctrl+P), search through all open tabs, and a right-click menu. The update bar is calmer and its buttons always fit.",
   "date": "2026-12-19",
   "windows": {
     "file": "FloppaNotepad.exe",
-    "sha256": "5b57c64f29ffb2ddde8005277dfe680981d8c3d846e39a98bc871c41968868d3"
+    "sha256": "5e8870ebc27838fc8c7d1fbf39a17be9a81c70f9a1ef575718e42d30aea811f8"
   },
   "linux": {
     "file": "floppa-notepad-linux-x86_64",
-    "sha256": "f00d939eafbe8567b53a93f737733ca44c5f2fb6e5df200382725dbd92081602"
+    "sha256": "f7fa3ad602e53e20faf187cf522dd12d0f9f98d96b3b6249fc54eece2bc6a5fc"
   }
 }

@@ -102,6 +102,26 @@ pub fn definitions(mono_name: &str) -> FontDefinitions {
     defs
 }
 
+/// Bold UI font for the formatted Markdown view, loaded only when that view is first shown.
+/// Adds the family `bold` (bold face first, then the normal UI fonts as fallback).
+pub fn add_bold(ctx: &egui::Context, defs: &mut FontDefinitions) -> bool {
+    let name = FontFamily::Name("bold".into());
+    if defs.families.contains_key(&name) {
+        return true;
+    }
+    #[cfg(windows)]
+    let files: &[&str] = &["segoeuib.ttf", "arialbd.ttf"];
+    #[cfg(not(windows))]
+    let files: &[&str] = &["noto/NotoSans-Bold.ttf", "truetype/noto/NotoSans-Bold.ttf", "google-noto/NotoSans-Bold.ttf", "truetype/dejavu/DejaVuSans-Bold.ttf", "dejavu/DejaVuSans-Bold.ttf", "TTF/DejaVuSans-Bold.ttf"];
+    let Some(d) = load(files) else { return false };
+    defs.font_data.insert("ui-bold".into(), d);
+    let mut fam = vec!["ui-bold".to_string()];
+    fam.extend(defs.families.get(&FontFamily::Proportional).cloned().unwrap_or_default());
+    defs.families.insert(name, fam);
+    ctx.set_fonts(defs.clone());
+    true
+}
+
 /// Fallback fonts for scripts the main fonts don't cover. Called once, when needed.
 pub fn add_fallbacks(ctx: &egui::Context, defs: &mut FontDefinitions) -> bool {
     #[cfg(windows)]

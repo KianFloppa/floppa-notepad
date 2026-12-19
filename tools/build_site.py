@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the Floppa Notepad website (https://floppanotepad.pages.dev) into site/.
+"""Builds the Floppad website (https://floppanotepad.pages.dev) into site/.
 
 Version: 1.0.0 (2026-12-18)
 
@@ -79,7 +79,7 @@ def header(path):
     links = "".join(f'<a href="{h}"{" aria-current=\"page\"" if path == h else ""}>{t}</a>' for h, t in NAV)
     dl_cur = ' aria-current="page"' if path == "/download/" else ""
     return f"""<header class="top"><div class="wrap">
-<a class="brand" href="/"><img src="/icon.png" alt="" width="32" height="32">FLOPPA <span>NOTEPAD</span></a>
+<a class="brand" href="/"><img src="/icon.png" alt="" width="32" height="32">FLOPP<span>AD</span></a>
 <nav aria-label="Main">{links}</nav>
 <a class="top-dl" href="/download/"{dl_cur}>Download</a>
 </div></header>"""
@@ -93,7 +93,7 @@ FOOTER = f"""<footer class="foot"><div class="wrap">
 
 def breadcrumbs(path, name):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "Floppa Notepad", "item": HOST + "/"},
+        {"@type": "ListItem", "position": 1, "name": "Floppad", "item": HOST + "/"},
         {"@type": "ListItem", "position": 2, "name": name, "item": HOST + path}]}
 
 
@@ -118,14 +118,14 @@ def page(path, title, desc, main, crumb=None, ld=None, noindex=False, extra_head
 <meta name="description" content="{e(desc)}">
 {robots}<link rel="canonical" href="{canonical}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Floppa Notepad">
+<meta property="og:site_name" content="Floppad">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{canonical}">
 <meta property="og:image" content="{HOST}/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Floppa Notepad: a fast notepad without AI or bloat">
+<meta property="og:image:alt" content="Floppad: a fast notepad without AI or bloat">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1a1d21">
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -149,9 +149,9 @@ def page(path, title, desc, main, crumb=None, ld=None, noindex=False, extra_head
 # ---------------------------------------------------------------- pages
 
 AUTHOR = {"@type": "Person", "name": "KianFloppa", "url": "https://kianfloppa.pages.dev/"}
-SHORT = "Free, fast notepad for Windows and Linux, written in Rust. Tabs, find and replace, huge files, and no AI, no account, no bloat. Can replace Windows Notepad."
+SHORT = "Floppad (Floppa Notepad): free, fast notepad for Windows and Linux in Rust. Tabs, spell check, Markdown, printing. No AI, no account, no bloat."
 APP_LD = {
-    "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Floppa Notepad",
+    "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Floppad", "alternateName": ["Floppa Notepad", "FloppaNotepad"],
     "description": SHORT, "applicationCategory": "UtilitiesApplication", "applicationSubCategory": "Text editor",
     "operatingSystem": "Windows 10, Windows 11, Linux",
     "softwareVersion": VER, "datePublished": "2026-12-18", "dateModified": VERSION.get("date", ""),
@@ -160,7 +160,7 @@ APP_LD = {
     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": AUTHOR,
     "url": HOST + "/", "image": HOST + "/assets/og.png",
 }
-SITE_LD = {"@context": "https://schema.org", "@type": "WebSite", "name": "Floppa Notepad", "url": HOST + "/", "author": AUTHOR}
+SITE_LD = {"@context": "https://schema.org", "@type": "WebSite", "name": "Floppad", "alternateName": "Floppa Notepad", "url": HOST + "/", "author": AUTHOR}
 GH_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>'
 
 
@@ -172,7 +172,7 @@ def preview():
     ]
     ln = "".join(f"<span>{i + 1}</span>" for i in range(len(lines)))
     code = "".join((f'<span class="cur">{t}</span>' if cur else t + "\n") for t, cur in lines)
-    return f"""<div class="np" aria-label="Preview of Floppa Notepad">
+    return f"""<div class="np" aria-label="Preview of Floppad">
 <div class="np-tabs"><span class="np-tab on">shopping.txt <span class="np-dot"></span></span><span class="np-tab">todo.md</span><span class="np-tab">server.log</span></div>
 <div class="np-menu"><span>File</span><span>Edit</span><span>View</span></div>
 <div class="np-find"><b>cat</b><i>Previous</i><i>Next</i><i>Aa</i><i>Whole word</i><span>1 of 2</span></div>
@@ -185,7 +185,7 @@ def home():
     main = f"""<div class="wrap hero">
 <div class="hero-text">
 <h1>Notepad, minus the&nbsp;bloat.</h1>
-<p class="lede">Floppa Notepad is a free notepad for Windows and Linux, written in Rust. It opens instantly, handles files with millions of lines, and has tabs, find and replace and everything else you use Notepad for. No AI, no account, no ads. It can even take over from the Windows Notepad.</p>
+<p class="lede">Floppad (also called Floppa Notepad) is a free, lightweight notepad for Windows and Linux, written in Rust. It opens instantly, handles files with millions of lines, and has tabs, find and replace and everything else you use Notepad for. No AI, no account, no ads. It can even take over from the Windows Notepad.</p>
 <div class="hero-cta"><a class="btn-dl" href="/download/">Download for free</a> <a class="btn-src" href="{GITHUB}" rel="noopener">{GH_SVG}Source code</a></div>
 <div class="open"><span>Open source, MIT license</span><span>No AI, no account</span><span>Windows and Linux</span></div>
 <p class="meta">Version {VER}, updated {UPDATED}. One file, {SIZE} for Windows, no installer needed.</p>
@@ -201,16 +201,16 @@ def home():
 <a class="fact" href="/features/#files"><b>Every Notepad file</b><span>UTF-8, UTF-16 and ANSI, Windows, Unix and Mac line endings, and files changed by other programs.</span></a>
 </div></div>
 <div class="wrap narrow prose">
-<h2>Floppa Notepad and the Windows 11 Notepad</h2>
-<p>The Windows 11 Notepad got tabs, but also AI writing tools, formatting and a sign-in for some of it. Floppa Notepad keeps what's useful and leaves the rest out.</p>
+<h2>Floppad and the Windows 11 Notepad</h2>
+<p>The Windows 11 Notepad got tabs, but also AI writing tools, formatting and a sign-in for some of it. Floppad keeps what's useful and leaves the rest out.</p>
 {compare_table()}
-<p class="small">The Windows Notepad's AI tools can be switched off in its settings, and its app can be removed. Floppa Notepad can do that for you: see <a href="/replace-windows-notepad/">Replace Windows Notepad</a>.</p>
+<p class="small">The Windows Notepad's AI tools can be switched off in its settings, and its app can be removed. Floppad can do that for you: see <a href="/replace-windows-notepad/">Replace Windows Notepad</a>.</p>
 </div>
 <div class="wrap"><div class="support">
-<p><b>Free, no ads, no account.</b> Made by KianFloppa. Support on Patreon means more time for Floppa Notepad and my other game projects and content.</p>
+<p><b>Free, no ads, no account.</b> Made by KianFloppa. Support on Patreon means more time for Floppad and my other game projects and content.</p>
 <a class="btn-line" href="{PATREON}" rel="noopener">Support on Patreon</a>
 </div></div>"""
-    page("/", "Floppa Notepad: fast notepad without AI or bloat", SHORT, main, ld=[SITE_LD, APP_LD],
+    page("/", "Floppad (Floppa Notepad): free, fast notepad without AI", SHORT, main, ld=[SITE_LD, APP_LD],
          extra_head=f'<meta name="msvalidate.01" content="{BING}">\n')
 
 
@@ -220,18 +220,21 @@ def compare_table():
         ("Keeps unsaved tabs after closing", "Yes", "Yes"),
         ("AI writing tools (rewrite, summarize)", "No, never", "Yes, can be switched off"),
         ("Needs an account for some features", "No", "For the AI tools"),
-        ("Markdown formatting and links", "No: plain text only", "Yes"),
+        ("Markdown formatting and links", "Yes, can be switched off", "Yes"),
+        ("Spell check", "Yes, off until you want it", "Yes"),
+        ("Printing", "Yes", "Yes"),
+        ("Search through all open tabs", "Yes", "No"),
         ("Find and replace with regular expressions", "Yes", "No: match case and wrap around"),
         ("Runs on Linux", "Yes", "No"),
         ("Open source", "Yes (MIT)", "No"),
     ]
     body = "".join(f'<tr><td>{e(a)}</td><td class="yes">{e(b)}</td><td class="no">{e(c)}</td></tr>' for a, b, c in rows)
-    return f'<table class="cmp"><thead><tr><th></th><th>Floppa Notepad</th><th>Windows 11 Notepad</th></tr></thead><tbody>{body}</tbody></table>'
+    return f'<table class="cmp"><thead><tr><th></th><th>Floppad</th><th>Windows 11 Notepad</th></tr></thead><tbody>{body}</tbody></table>'
 
 
 SMARTSCREEN = f"""<div class="warn">
 <h2>Windows will probably warn you once</h2>
-<p>Floppa Notepad is new and isn't code-signed yet, because a signing certificate costs money every year. So your browser and Windows SmartScreen may say they don't know it. It's a false alarm, and all of the code is <a href="{GITHUB}" rel="noopener">public on GitHub</a>.</p>
+<p>Floppad is new and isn't code-signed yet, because a signing certificate costs money every year. So your browser and Windows SmartScreen may say they don't know it. It's a false alarm, and all of the code is <a href="{GITHUB}" rel="noopener">public on GitHub</a>.</p>
 <ol class="steps">
 <li>Your browser says the file isn't commonly downloaded: choose <b>Keep</b>.</li>
 <li>Windows says <b>Windows protected your PC</b>: click <b>More info</b>, then <b>Run anyway</b>.</li>
@@ -241,7 +244,7 @@ SMARTSCREEN = f"""<div class="warn">
 
 def download():
     main = f"""<div class="wrap narrow">
-<h1>Download Floppa Notepad</h1>
+<h1>Download Floppad</h1>
 <p class="lede">Free, version {VER}, updated {UPDATED}. It updates itself when a new version comes out (you can switch that off).</p>
 <div class="os">
 <div class="dl-card"><h2>Windows</h2>
@@ -286,10 +289,10 @@ def download():
 <p>Linux: <code class="hash">{VERSION["linux"]["sha256"]}</code></p>
 </details>
 <p class="small">Everything the app can do is on the <a href="/features/">features page</a>. Every version is in the <a href="/patch-notes/">patch notes</a>.</p>
-<p class="small">Floppa Notepad is free. If it helps you, you can <a href="{PATREON}" rel="noopener">support it on Patreon</a>.</p>
+<p class="small">Floppad is free. If it helps you, you can <a href="{PATREON}" rel="noopener">support it on Patreon</a>.</p>
 </div>"""
-    page("/download/", "Download – Floppa Notepad",
-         f"Download Floppa Notepad {VER} for Windows or Linux for free, and what to click when your browser or SmartScreen warns you about the new app.",
+    page("/download/", "Download – Floppad",
+         f"Download Floppad {VER} for Windows or Linux for free, and what to click when your browser or SmartScreen warns you about the new app.",
          main, crumb="Download")
 
 
@@ -298,9 +301,9 @@ def features():
 <h1>Features</h1>
 <p class="lede">Everything you use Notepad for, a few things you wished it had, and nothing that gets in the way.</p>
 <h2 id="fast">Fast, also with huge files</h2>
-<p>Floppa Notepad is a small native app written in Rust. Text is kept in a rope (a tree of small pieces), so typing in the middle of a giant file is as quick as in a tiny one, and only the lines on screen are ever laid out and drawn. Files over 4 MB open in the background while the window stays usable. When nothing changes, the app does nothing at all: no animations, no background work.</p>
+<p>Floppad is a small native app written in Rust. Text is kept in a rope (a tree of small pieces), so typing in the middle of a giant file is as quick as in a tiny one, and only the lines on screen are ever laid out and drawn. Files over 4 MB open in the background while the window stays usable. When nothing changes, the app does nothing at all: no animations, no background work.</p>
 <h2 id="noai">No AI, no account, no bloat</h2>
-<p>No writing assistant, no sign-in, no ads, no tracking, and no clickable formatting in your text files. The only time it goes online is a small daily update check, which you can switch off.</p>
+<p>No writing assistant, no sign-in, no ads, no tracking, and plain text stays plain text. The only time it goes online is a small daily update check, which you can switch off.</p>
 <h2 id="tabs">Tabs and sessions</h2>
 <ul class="ticks">
 <li><b>Tabs</b><span>Ctrl+N for a new tab, Ctrl+W to close, Ctrl+Tab to switch, middle-click a tab to close it.</span></li>
@@ -309,7 +312,13 @@ def features():
 <li><b>Drag and drop</b><span>Drop files on the window to open them.</span></li>
 </ul>
 <h2 id="find">Find and replace</h2>
-<p>Ctrl+F finds, Ctrl+H replaces, F3 and Shift+F3 jump between matches. Every match is highlighted, with a count. Match case, whole word and regular expressions (with $1, $2 groups in the replacement). Replace all is one undo step.</p>
+<p>Ctrl+F finds, Ctrl+H replaces, F3 and Shift+F3 jump between matches. Every match is highlighted, with a count. Match case, whole word and regular expressions (with $1, $2 groups in the replacement). Replace all is one undo step. Turn on <b>All tabs</b> and Next and Previous go through every open tab. Save all is Ctrl+Alt+S.</p>
+<h2 id="markdown">Markdown</h2>
+<p>Markdown files (.md) open formatted: headings, bold and italic text, lists, checkboxes, quotes, code, tables and clickable links. Switch between <b>Formatted</b> and <b>Plain text</b> in the status bar or with Ctrl+Shift+M; double-click a paragraph to edit it right there.</p>
+<h2 id="spelling">Spell check</h2>
+<p>Off until you switch it on (View menu). Words that look misspelled get a red wavy line; right-click for suggestions, Add to dictionary or Ignore. It skips file names, web addresses, code-like words and acronyms. No dictionaries are bundled: on Windows it uses the spell checker built into Windows with the languages you have, on Linux the Hunspell dictionaries already on your system.</p>
+<h2 id="print">Printing</h2>
+<p>Ctrl+P opens the normal Windows print dialog, so every printer and Microsoft Print to PDF works. Pages get the file name at the top and the page number at the bottom, like Notepad, and long lines wrap. Print just the selection or a range of pages. On Linux it prints through CUPS.</p>
 <h2>Editing</h2>
 <ul class="ticks">
 <li><b>Undo and redo</b><span>Per word, not per letter, as far back as you need. Undoing back to the saved text marks the tab as saved again.</span></li>
@@ -329,40 +338,40 @@ def features():
 <h2>Good to know</h2>
 <ul class="ticks">
 <li><b>Settings</b><span>Saved in <code>%APPDATA%\\FloppaNotepad</code> on Windows and <code>~/.config/floppa-notepad</code> on Linux.</span></li>
-<li><b>Printing</b><span>Not built in yet. It's on the list.</span></li>
+<li><b>Right-click menu</b><span>Undo, cut, copy, paste, delete and select all, plus spelling suggestions when spell check is on.</span></li>
 </ul>
 </div>"""
-    page("/features/", "Features – Floppa Notepad",
-         "Tabs that keep unsaved text, find and replace with regex, huge files, every Notepad encoding, line tools, light and dark mode. No AI, no account.",
+    page("/features/", "Features – Floppad",
+         "Tabs that keep unsaved text, find in all tabs, spell check, Markdown view, printing, huge files, every Notepad encoding. No AI, no account.",
          main, crumb="Features")
 
 
 def replace_page():
     main = f"""<div class="wrap narrow prose">
 <h1>Replace Windows Notepad</h1>
-<p class="lede">Floppa Notepad can take over every job of the Windows Notepad, in four small steps you can each undo. You find all of them in the app under <b>Settings &gt; Make it your notepad</b>.</p>
+<p class="lede">Floppad can take over every job of the Windows Notepad, in four small steps you can each undo. You find all of them in the app under <b>Settings &gt; Make it your notepad</b>.</p>
 <h2>1. Install</h2>
-<p>Copies the app to <code>%LOCALAPPDATA%\\Programs\\Floppa Notepad</code>, adds it to the Start menu, to "Open with" and to "Edit with Floppa Notepad" in the right-click menu, and to <b>Installed apps</b> in Windows Settings so it can be uninstalled like any other app. No admin rights needed.</p>
+<p>Copies the app to <code>%LOCALAPPDATA%\\Programs\\Floppa Notepad</code>, adds it to the Start menu, to "Open with" and to "Edit with Floppad" in the right-click menu, and to <b>Installed apps</b> in Windows Settings so it can be uninstalled like any other app. No admin rights needed.</p>
 <h2>2. Make it the default for text files</h2>
-<p>Windows doesn't let apps make themselves the default. The button opens the right page of Windows Settings; pick Floppa Notepad for <code>.txt</code> and any other type you like (.log, .ini, .json, .md and more are offered).</p>
+<p>Windows doesn't let apps make themselves the default. The button opens the right page of Windows Settings; pick Floppad for <code>.txt</code> and any other type you like (.log, .ini, .json, .md and more are offered).</p>
 <h2>3. Replace notepad.exe</h2>
-<p>Lots of things start <code>notepad.exe</code> directly: the Run box, scripts, installers and other programs. This step makes all of them open Floppa Notepad. It uses the same standard Windows setting (Image File Execution Options) that Notepad++ uses for this, so <b>nothing of Windows is deleted or changed on disk</b>. Windows asks for admin permission once. <b>Undo</b> on the same page, or uninstalling Floppa Notepad, gives notepad.exe back to Windows.</p>
+<p>Lots of things start <code>notepad.exe</code> directly: the Run box, scripts, installers and other programs. This step makes all of them open Floppad. It uses the same standard Windows setting (Image File Execution Options) that Notepad++ uses for this, so <b>nothing of Windows is deleted or changed on disk</b>. Windows asks for admin permission once. <b>Undo</b> on the same page, or uninstalling Floppad, gives notepad.exe back to Windows.</p>
 <h2>4. Remove the Windows 11 Notepad app (optional)</h2>
-<p>The Windows 11 Notepad is a normal app that can be uninstalled for your user. Removing it saves almost no disk space; the point is getting its AI writing tools and its own updates out of the way. Floppa Notepad does it with one click, and shows a <b>Reinstall it</b> button afterwards that opens the official Notepad page in the Microsoft Store, in case you ever want it back.</p>
+<p>The Windows 11 Notepad is a normal app that can be uninstalled for your user. Removing it saves almost no disk space; the point is getting its AI writing tools and its own updates out of the way. Floppad does it with one click, and shows a <b>Reinstall it</b> button afterwards that opens the official Notepad page in the Microsoft Store, in case you ever want it back.</p>
 <h2>How much does it change?</h2>
 <p>Honestly: your PC won't get faster in games, because Notepad doesn't run while you play. What changes is that opening text files is instant, big files don't freeze anything, and there's no AI or account prompt in the way. The old classic notepad.exe stays on your PC (Windows protects it, and deleting it would only make Windows repair it), but with step 3 it never opens again.</p>
 <h2>Undo everything</h2>
 <ul class="ticks">
 <li><b>Step 3</b><span>Settings &gt; Make it your notepad &gt; Undo. Or uninstall: that undoes it too.</span></li>
-<li><b>Steps 1 and 2</b><span>Windows Settings &gt; Apps &gt; Installed apps &gt; Floppa Notepad &gt; Uninstall.</span></li>
+<li><b>Steps 1 and 2</b><span>Windows Settings &gt; Apps &gt; Installed apps &gt; Floppad &gt; Uninstall.</span></li>
 <li><b>Step 4</b><span>The Reinstall button in the app, or search for Notepad in the Microsoft Store.</span></li>
 </ul>
 <h2>On Linux</h2>
 <p><b>Install</b> copies the app to <code>~/.local/bin</code> with an app menu entry and icon. <b>Make default</b> sets it as the app for plain text files with <code>xdg-mime</code>.</p>
-<p><a class="btn-dl" href="/download/">Download Floppa Notepad</a></p>
+<p><a class="btn-dl" href="/download/">Download Floppad</a></p>
 </div>"""
-    page("/replace-windows-notepad/", "Replace Windows Notepad (and get rid of its AI) – Floppa Notepad",
-         "Make Floppa Notepad open your text files and every notepad.exe call, and remove the Windows 11 Notepad app. Four steps, each one easy to undo.",
+    page("/replace-windows-notepad/", "Replace Windows Notepad (and get rid of its AI) – Floppad",
+         "Make Floppad open your text files and every notepad.exe call, and remove the Windows 11 Notepad app. Four steps, each one easy to undo.",
          main, crumb="Replace Windows Notepad")
 
 
@@ -376,8 +385,8 @@ def patch_notes():
 <p class="lede">Every version in plain language, newest first. The app updates itself, or get the newest version on the <a href="/download/">download page</a>; your tabs and settings stay.</p>
 <ul class="notes">{"".join(item(x, i == 0) for i, x in enumerate(LOG))}</ul>
 </div>"""
-    page("/patch-notes/", "Patch notes – Floppa Notepad",
-         f"Every Floppa Notepad version in plain language, newest first. The latest is version {VER} from {UPDATED}.",
+    page("/patch-notes/", "Patch notes – Floppad",
+         f"Every Floppad version in plain language, newest first. The latest is version {VER} from {UPDATED}.",
          main, crumb="Patch notes")
 
 
@@ -390,7 +399,7 @@ def privacy():
 <h2>2. Hosting</h2>
 <p>This website, the downloads and the update information are hosted by Cloudflare, Inc. (San Francisco, USA) with Cloudflare Pages. To deliver a page or a file, Cloudflare processes your IP address, the date and time, the requested address and your browser or app name. Legal basis: Art. 6(1)(f) GDPR (a working, secure website and updates). Transfers to the USA rely on the EU-US Data Privacy Framework and standard contractual clauses.</p>
 <h2>3. The app</h2>
-<p>Floppa Notepad runs on your computer. Your files, your unsaved tabs and your settings stay there (<code>%APPDATA%\\FloppaNotepad</code> on Windows, <code>~/.config/floppa-notepad</code> on Linux). There is no telemetry and no crash reporting.</p>
+<p>Floppad runs on your computer. Your files, your unsaved tabs and your settings stay there (<code>%APPDATA%\\FloppaNotepad</code> on Windows, <code>~/.config/floppa-notepad</code> on Linux). There is no telemetry and no crash reporting.</p>
 <p>The only connection the app makes is the update check: at most once a day it downloads <code>{HOST}/version.json</code>, and when you click <b>Update</b>, the new version. Like any download, this goes through Cloudflare as described in section 2; nothing about you or your files is sent. You can switch the automatic check off in Settings &gt; Updates.</p>
 <h2>4. Links to other sites</h2>
 <p>Links to Patreon, GitHub, Discord, my other sites and the imprint provider send nothing until you click them. Then their own privacy policies apply.</p>
@@ -399,8 +408,8 @@ def privacy():
 <h2>6. Your rights</h2>
 <p>You have the right to access (Art. 15 GDPR), rectification (Art. 16), erasure (Art. 17), restriction (Art. 18), data portability (Art. 20) and to object (Art. 21). Write to the email address in the legal imprint. You can also complain to a data protection supervisory authority (Art. 77 GDPR).</p>
 </div>"""
-    page("/privacy/", "Privacy policy – Floppa Notepad",
-         "Privacy policy of Floppa Notepad and its website: no cookies, no tracking, your text stays on your computer, and the update check can be switched off.",
+    page("/privacy/", "Privacy policy – Floppad",
+         "Privacy policy of Floppad and its website: no cookies, no tracking, your text stays on your computer, and the update check can be switched off.",
          main, crumb="Privacy policy")
 
 
@@ -410,16 +419,16 @@ def legal():
 <h2>Legal imprint</h2>
 <p>The legal imprint (Impressum) of KianFloppa is at <a href="{IMPRINT}" rel="noopener">mein.online-impressum.de/kianfloppa</a>.</p>
 <h2>License</h2>
-<p>Floppa Notepad is free and open source under the <a href="{GITHUB}/blob/main/LICENSE" rel="noopener">MIT license</a>: you may use, copy, change and share it; the license text has to stay with it. The only official download is on this site, so please share the link instead of the file. The fonts on this site are under the SIL Open Font License (<a href="/fonts/OFL-chakra-petch.txt">Chakra Petch</a>, <a href="/fonts/OFL-atkinson-hyperlegible.txt">Atkinson Hyperlegible</a>).</p>
+<p>Floppad is free and open source under the <a href="{GITHUB}/blob/main/LICENSE" rel="noopener">MIT license</a>: you may use, copy, change and share it; the license text has to stay with it. The only official download is on this site, so please share the link instead of the file. The fonts on this site are under the SIL Open Font License (<a href="/fonts/OFL-chakra-petch.txt">Chakra Petch</a>, <a href="/fonts/OFL-atkinson-hyperlegible.txt">Atkinson Hyperlegible</a>).</p>
 <h2>Use at your own risk</h2>
-<p>Floppa Notepad is given away for free; liability is limited as far as the law allows, which for a free gift under German law means intent and gross negligence (&sect; 521 BGB). Nothing here limits liability where the law doesn't allow it. Keep backups of files that matter to you.</p>
+<p>Floppad is given away for free; liability is limited as far as the law allows, which for a free gift under German law means intent and gross negligence (&sect; 521 BGB). Nothing here limits liability where the law doesn't allow it. Keep backups of files that matter to you.</p>
 <h2>Trademarks</h2>
-<p>Floppa Notepad is not affiliated with, endorsed by or connected to Microsoft. Windows, Notepad and Microsoft Store are trademarks of Microsoft Corporation. Linux is a trademark of Linus Torvalds. Other names belong to their owners.</p>
+<p>Floppad is not affiliated with, endorsed by or connected to Microsoft. Windows, Notepad and Microsoft Store are trademarks of Microsoft Corporation. Linux is a trademark of Linus Torvalds. Other names belong to their owners.</p>
 <h2>Downloads</h2>
 <p>The only official download is on this site. A file from anywhere else may be changed: check it with the SHA-256 value on the <a href="/download/#check">download page</a>.</p>
 </div>"""
-    page("/legal/", "Terms – Floppa Notepad",
-         "Legal imprint, license, terms of use and trademark notes for Floppa Notepad, the free and fast notepad for Windows and Linux without AI.",
+    page("/legal/", "Terms – Floppad",
+         "Legal imprint, license, terms of use and trademark notes for Floppad, the free and fast notepad for Windows and Linux without AI.",
          main, crumb="Terms")
 
 
@@ -432,21 +441,21 @@ def contact():
 <section><h2>Bugs and ideas</h2><p>Open an issue on <a href="{GITHUB}/issues" rel="noopener">GitHub</a>, or ask in the <a href="{DISCORD}" rel="noopener">Floppa Discord</a>.</p></section>
 </div>
 <h2>A good bug report has</h2>
-<ul class="ticks"><li><b>The Floppa Notepad version</b><span>It's in Settings &gt; About and on the <a href="/patch-notes/">patch notes</a>.</span></li>
+<ul class="ticks"><li><b>The Floppad version</b><span>It's in Settings &gt; About and on the <a href="/patch-notes/">patch notes</a>.</span></li>
 <li><b>Your system</b><span>Windows: press Windows+R, type winver, press Enter. Linux: your distribution and desktop.</span></li>
 <li><b>What you did and what you saw</b><span>A screenshot helps most. If it's about one file, its encoding and size help too (both are in the status bar).</span></li></ul>
 <p class="small">What happens with your email is in the <a href="/privacy/">privacy policy</a>.</p>
 </div>"""
-    page("/contact/", "Contact – Floppa Notepad",
-         "Contact KianFloppa about Floppa Notepad: email for problems, press and business, GitHub issues and the Floppa Discord for bugs and ideas.",
+    page("/contact/", "Contact – Floppad",
+         "Contact KianFloppa about Floppad: email for problems, press and business, GitHub issues and the Floppa Discord for bugs and ideas.",
          main, crumb="Contact")
 
 
 def not_found():
     main = """<div class="wrap narrow"><h1>Page not found</h1>
 <p class="lede">This address doesn't exist (any more). The site has a <a href="/download/">download page</a>, the <a href="/features/">features</a> and how to <a href="/replace-windows-notepad/">replace Windows Notepad</a>.</p></div>"""
-    page("/404/", "Page not found – Floppa Notepad",
-         "This page of the Floppa Notepad website doesn't exist. Go to the download page, the features or the guide to replacing Windows Notepad.",
+    page("/404/", "Page not found – Floppad",
+         "This page of the Floppad website doesn't exist. Go to the download page, the features or the guide to replacing Windows Notepad.",
          main, noindex=True)
 
 
@@ -487,8 +496,9 @@ def og_image():
     icon = Image.open(ROOT / "assets" / "icon512.png").convert("RGBA").resize((96, 96), Image.LANCZOS)
     img.paste(icon, (80, 92), icon)
     big = font("chakra-petch-latin-700-normal.woff2", 64)
-    d.text((196, 104), "FLOPPA", font=big, fill="#eceef0")
-    d.text((196 + d.textlength("FLOPPA ", font=big), 104), "NOTEPAD", font=big, fill="#e06c4c")
+    d.text((196, 104), "FLOPP", font=big, fill="#eceef0")
+    d.text((196 + d.textlength("FLOPP", font=big), 104), "AD", font=big, fill="#e06c4c")
+    d.text((196 + d.textlength("FLOPPAD  ", font=big), 126), "Floppa Notepad", font=font("atkinson-hyperlegible-latin-400-normal.woff2", 32), fill="#a3abb4")
     head = font("chakra-petch-latin-700-normal.woff2", 76)
     d.text((80, 250), "Notepad, minus", font=head, fill="#eceef0")
     d.text((80, 336), "the bloat.", font=head, fill="#eceef0")
@@ -544,7 +554,7 @@ def sitemap_and_more():
     write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {HOST}/sitemap.xml\n")
     write(INDEXNOW_KEY + ".txt", INDEXNOW_KEY)
     write(GOOGLE_FILE, "google-site-verification: " + GOOGLE_FILE)
-    write("llms.txt", f"# Floppa Notepad\n\n> {SHORT}\n\nVersion {VER}, updated {UPDATED}. Free and open source (MIT). Windows 10 and 11, and Linux.\n\n"
+    write("llms.txt", f"# Floppad\n\n> {SHORT}\n\nVersion {VER}, updated {UPDATED}. Free and open source (MIT). Windows 10 and 11, and Linux.\n\n"
           f"- [Download]({HOST}/download/)\n- [Features]({HOST}/features/)\n- [Replace Windows Notepad]({HOST}/replace-windows-notepad/)\n- [Patch notes]({HOST}/patch-notes/)\n- [Privacy policy]({HOST}/privacy/)\n- [Source code]({GITHUB})\n")
     write(".well-known/security.txt", f"Contact: {CONTACT}\nExpires: {(TODAY + datetime.timedelta(days=365)).isoformat()}T00:00:00.000Z\nPreferred-Languages: en, de\nCanonical: {HOST}/.well-known/security.txt\n")
     write("_headers", HEADERS)

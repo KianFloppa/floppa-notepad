@@ -1,11 +1,12 @@
-# Floppa Notepad
+# Floppad (Floppa Notepad)
 
 A fast, lightweight Notepad replacement for **Windows and Linux**, written in Rust.
-Tabs, find and replace, huge files and every encoding Notepad supports. **No AI, no account, no bloat.**
+Tabs, find and replace across all tabs, spell check, Markdown view, printing, huge files and every encoding Notepad supports.
+**No AI, no account, no bloat.**
 
 **Download:** https://floppanotepad.pages.dev/download/ (one file, no installer needed)
 
-![Floppa Notepad icon](assets/icon256.png)
+![Floppad icon](assets/icon256.png)
 
 ## Features
 
@@ -28,13 +29,21 @@ Tabs, find and replace, huge files and every encoding Notepad supports. **No AI,
 - **Looks.** Light/dark/system theme, Consolas (like Notepad), Cascadia Mono, Lucida Console, Courier New or any common Linux
   monospace font, zoom (Ctrl+Plus/Minus/0, Ctrl+wheel), line numbers, word wrap (Alt+Z), visible whitespace, status bar with
   line, column, characters and words.
+- **Markdown view.** `.md` files open formatted (pulldown-cmark): headings, bold/italic, lists, task boxes, quotes, code, tables,
+  clickable links. Status bar switch *Formatted / Plain text* or Ctrl+Shift+M; double-click a block to edit it there.
+- **Spell check** (off by default). Windows: the built-in Windows spell checker (`ISpellChecker`, the languages Windows has).
+  Linux: installed Hunspell dictionaries via `spellbook`. Runs on a background thread, only for the lines on screen; skips
+  file names, URLs, camelCase, acronyms. Right-click: suggestions, Add to dictionary, Ignore.
+- **Printing** (Ctrl+P). Windows: the standard print dialog and GDI, Notepad-style header (file name) and footer (page number),
+  word-wrapped lines, selection and page ranges. Linux: CUPS (`lp`).
+- **Find in all tabs.** "All tabs" in the find bar makes Next/Previous continue into the other tabs. Save all: Ctrl+Alt+S.
+- **Right-click menu** with the edit actions (and spelling suggestions).
 - **Every script.** Fallback fonts for CJK, Thai, Indic, symbols etc. are loaded from the system **only when a file needs them**.
 - **Self-update** from `floppanotepad.pages.dev/version.json` (once a day, can be switched off). The download is checked against
   its SHA-256 before it replaces anything. It uses the system's own `curl` (built into Windows 10/11), so the app carries no TLS stack.
 - **Notepad-compatible command line:** `FloppaNotepad.exe [file...]`, `/A /W /P` switches are accepted, unquoted paths with spaces
   work, and `name` opens `name.txt` like Notepad does.
 
-Not in yet: printing.
 
 ## Make it your notepad
 
@@ -98,6 +107,9 @@ GitHub Actions (`.github/workflows/ci.yml`) tests and builds on Windows and Linu
 | `src/doc.rs` | A document: rope, selection, undo/redo with grouping, save state |
 | `src/encoding.rs` | Encoding and line-ending detection and conversion |
 | `src/find.rs` | Search and replace (regex based) |
+| `src/markdown.rs` | Formatted Markdown view |
+| `src/spell.rs` | Spell check worker (Windows spell checker / Hunspell dictionaries) |
+| `src/print.rs` | Printing (Windows print dialog + GDI, CUPS on Linux) and line wrapping for pages |
 | `src/fonts.rs` | System fonts, lazy fallback fonts |
 | `src/settings.rs` | Settings and session files |
 | `src/system.rs` | Install, file associations, notepad.exe redirect, Store app removal (Windows); .desktop and xdg-mime (Linux) |
