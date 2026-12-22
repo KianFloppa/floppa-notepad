@@ -1,34 +1,34 @@
 {
  "/": {
   "date": "2026-12-22",
-  "hash": "ada5319865f012d41f3d6debb252fb03b4a1e3098cf92481f3ac2d5ebcaac745"
+  "hash": "b089fee5e704ca95994d28bf4538b6bf939078f2662c7541ac386a1d343e5c0b"
  },
  "/contact/": {
   "date": "2026-12-22",
-  "hash": "416612cdc4add59a4ffcd4d0a917e4d7c46ee99676f5fc7dd3ed72c987747b4b"
+  "hash": "ade272ac2603e7269da34ca8d8620af2bfc9042683c88e8ed89c0c5e4e0570d7"
  },
  "/download/": {
   "date": "2026-12-22",
-  "hash": "79a944b396dcf141b5dfa69ae606da6a6ef19767030de5d20a4840c8a2c203e9"
+  "hash": "80ff2cfd69945a1a2ecd0067db7da79c76fdb9c18b3da63455143f1ec268ade0"
  },
  "/features/": {
   "date": "2026-12-22",
-  "hash": "1bafc0d3b400319356825f13bfb1e20d300c6d220e61af9acd957d5110964061"
+  "hash": "7435ee9aa138903a504fdb16222048b348983919b8b24ec4e4595ddd5ce5cc16"
  },
  "/legal/": {
   "date": "2026-12-22",
-  "hash": "1de9cdd4a98f51c2df9c77579e8aa5c146688c444f33e943b49a8ba342568876"
+  "hash": "705bbe0fe0aa7d8c58267948c8d598f32b9c3400eca32c10ec61d0d3ebebd6d4"
  },
  "/patch-notes/": {
   "date": "2026-12-22",
-  "hash": "c55519251d67d1a89848a8744995a3856ebc25b304a98a0e9ff67afb90d433c3"
+  "hash": "8f43210a56d3bd88a38f4d4cdae8286392a11fae029470a35d149ec9c4a5ffe5"
  },
  "/privacy/": {
   "date": "2026-12-22",
-  "hash": "5aba0328f92eb4e2c668d6b2b4616b353cabe93ba89a5a7b57466dd0b16fec7a"
+  "hash": "6aaf8e677da568745befcb584dd71a7a27b959a10de89f4112baa6d9c34092a3"
  },
  "/replace-windows-notepad/": {
   "date": "2026-12-22",
-  "hash": "b9f94fe5840a743743c8d93492d3d99563dd0a0f59502ca6557aeee253fb776c"
+  "hash": "561e311620c4df507d9d39f251bca6b7bd65b714bb6972dbe99f1e03fc68d8ad"
  }
 }
