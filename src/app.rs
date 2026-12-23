@@ -200,7 +200,7 @@ impl App {
         }
         // update check: once a day, a few seconds after start, in the background
         let now = chrono::Utc::now().timestamp();
-        if app.settings.check_updates && now - app.settings.last_update_check > 20 * 3600 {
+        if app.settings.check_updates && !packaged() && now - app.settings.last_update_check > 20 * 3600 {
             app.start_update_check(false, Duration::from_secs(4));
         }
         app
@@ -1150,6 +1150,12 @@ impl App {
     // ---------------- updates ----------------
 
     fn start_update_check(&mut self, manual: bool, delay: Duration) {
+        if packaged() {
+            if manual {
+                self.toast("Updates come with \"Update FloppaOS\".".into());
+            }
+            return;
+        }
         if self.upd.rx.is_some() {
             return;
         }
@@ -2089,17 +2095,17 @@ impl App {
         let busy = self.sys_busy.is_some();
         section(ui, "Make it your notepad", |ui| {
             let st = self.sys.clone();
-            row(ui, "1. Install", if st.installed { "Installed in ~/.local/bin, with an app menu entry." } else { "Copies the app to ~/.local/bin and adds it to your app menu." }, |ui| {
+            if !packaged() { row(ui, "1. Install", if st.installed { "Installed in ~/.local/bin, with an app menu entry." } else { "Copies the app to ~/.local/bin and adds it to your app menu." }, |ui| {
                 if ui.add_enabled(!busy, Button::new(if st.installed { "Reinstall" } else { "Install" })).clicked() {
                     self.run_sys(|| system::install().map(|_| "Installed. Floppad is in your app menu now.".to_string()));
                 }
-            });
+            }); }
             row(ui, "2. Default for text files", "Opens plain text files with Floppad (uses xdg-mime).", |ui| {
                 if ui.add_enabled(!busy, Button::new("Make default")).clicked() {
                     self.run_sys(|| system::set_default_for_text().map(|_| "Floppad now opens text files.".to_string()));
                 }
             });
-            if st.installed {
+            if st.installed && !packaged() {
                 row(ui, "Uninstall", "Removes the app menu entry, icon and the copy in ~/.local/bin.", |ui| {
                     if ui.add_enabled(!busy, Button::new("Uninstall")).clicked() {
                         self.run_sys(|| system::uninstall().map(|_| "Uninstalled.".to_string()));
@@ -2703,4 +2709,12 @@ fn show_in_folder(p: &Path) {
             let _ = std::process::Command::new("xdg-open").arg(d).spawn();
         }
     }
+}
+
+/// See system::packaged (Linux only; Windows always updates itself).
+fn packaged() -> bool {
+    #[cfg(not(windows))]
+    return system::packaged();
+    #[cfg(windows)]
+    false
 }

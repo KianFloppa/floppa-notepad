@@ -385,7 +385,15 @@ mod linux {
     fn data_home() -> PathBuf {
         std::env::var_os("XDG_DATA_HOME").filter(|v| !v.is_empty()).map(PathBuf::from).unwrap_or_else(|| home().join(".local/share"))
     }
+    /// Installed by the system's package manager (FloppaOS ships it this way): it brings the menu entry
+    /// and the updates, so the app must not install or update a second copy of itself.
+    pub fn packaged() -> bool {
+        std::env::current_exe().map(|e| e.starts_with("/usr")).unwrap_or(false)
+    }
     pub fn installed_exe() -> PathBuf {
+        if packaged() {
+            return PathBuf::from("/usr/bin/floppa-notepad");
+        }
         home().join(".local/bin/floppa-notepad")
     }
     fn desktop_file() -> PathBuf {
@@ -399,7 +407,7 @@ mod linux {
         let cur = std::env::current_exe().ok().and_then(|p| std::fs::canonicalize(p).ok());
         let inst = std::fs::canonicalize(installed_exe()).ok();
         Status {
-            installed: installed_exe().is_file() && desktop_file().is_file(),
+            installed: packaged() || (installed_exe().is_file() && desktop_file().is_file()),
             running_installed: cur.is_some() && cur == inst,
             ..Default::default()
         }
@@ -427,7 +435,7 @@ mod linux {
     }
 
     pub fn set_default_for_text() -> Result<(), String> {
-        if !desktop_file().is_file() {
+        if !packaged() && !desktop_file().is_file() {
             install()?;
         }
         let ok = Command::new("xdg-mime").args(["default", "floppa-notepad.desktop", "text/plain"]).status().map(|s| s.success()).unwrap_or(false);

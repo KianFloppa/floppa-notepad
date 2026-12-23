@@ -1,6 +1,6 @@
 {
   "version": "1.1.0",
-  "notes": "Now called Floppad (still Floppa Notepad too), with a new icon. New: spell check (off until you switch it on in the View menu), formatted Markdown view, printing (Ctrl+P), search through all open tabs, and a right-click menu. The update bar is calmer and its buttons always fit.",
+  "notes": "Now called Floppad (still Floppa Notepad too), with a new icon. New: spell check (off until you switch it on in the View menu), formatted Markdown view, printing (Ctrl+P), search through all open tabs, and a right-click menu. The update bar is calmer and its buttons always fit. Linux: a system-packaged copy (FloppaOS) is updated by the system, not by the app.",
   "date": "2026-12-19",
   "windows": {
     "file": "FloppaNotepad.exe",
@@ -8,6 +8,6 @@
   },
   "linux": {
     "file": "floppa-notepad-linux-x86_64",
-    "sha256": "f7fa3ad602e53e20faf187cf522dd12d0f9f98d96b3b6249fc54eece2bc6a5fc"
+    "sha256": "a2adcd53b09b69382b6ec33ce8a7912b66249a6d764cc22fbc01cdbfb7d6f2ab"
   }
 }
