@@ -2,7 +2,7 @@
 
 > Floppad (Floppa Notepad): free, fast notepad for Windows and Linux in Rust. Tabs, spell check, Markdown, printing. No AI, no account, no bloat.
 
-Version 1.1.0, updated 19 December 2026. Free and open source (MIT). Windows 10 and 11, and Linux.
+Version 1.1.1, updated 24 December 2026. Free and open source (MIT). Windows 10 and 11, and Linux.
 
 - [Download](https://floppanotepad.pages.dev/download/)
 - [Features](https://floppanotepad.pages.dev/features/)

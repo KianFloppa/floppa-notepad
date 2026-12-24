@@ -1,5 +1,10 @@
 [
  {
+  "version": "1.1.1",
+  "date": "2026-12-24",
+  "notes": "New: the app icon fills its space, so it is as big as other taskbar icons."
+ },
+ {
   "version": "1.1.0",
   "date": "2026-12-19",
   "notes": "Now called Floppad (still Floppa Notepad too), with a new icon. New: spell check (off until you switch it on in the View menu), formatted Markdown view, printing (Ctrl+P), search through all open tabs, and a right-click menu. The update bar is calmer and its buttons always fit. Linux: a system-packaged copy (FloppaOS) is updated by the system, not by the app."
