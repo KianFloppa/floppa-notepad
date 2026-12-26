@@ -92,7 +92,8 @@ def header(path):
 FOOTER = f"""<footer class="foot"><div class="wrap">
 <div id="kf-footer" data-by="Made by" data-links="Legal imprint|{IMPRINT};Privacy|/privacy/;Terms|/legal/;Source code|{GITHUB}" data-note="Only official download: floppanotepad.pages.dev. Not affiliated with Microsoft. Windows is a trademark of Microsoft Corporation."></div>
 </div></footer>
-<script src="/assets/kf-footer.js?v={asset_v('kf-footer.js')}" defer></script>"""
+<script src="/assets/kf-footer.js?v={asset_v('kf-footer.js')}" defer></script>
+<script src="/now/count.js" defer></script>"""
 
 
 def breadcrumbs(path, name):
@@ -398,11 +399,12 @@ def patch_notes():
 def privacy():
     main = f"""<div class="wrap narrow prose">
 <h1>Privacy policy</h1>
-<p class="lede">No cookies, no tracking, no ads, no accounts. Your text never leaves your computer. Last updated 18 December 2026.</p>
+<p class="lede">No cookies, no tracking, no ads, no accounts. Your text never leaves your computer. Last updated 26 December 2026.</p>
 <h2>1. Who is responsible</h2>
 <p>KianFloppa, with address and email in the <a href="{IMPRINT}" rel="noopener">legal imprint</a>. You can also write through the <a href="/contact/">contact page</a>.</p>
 <h2>2. Hosting</h2>
 <p>This website, the downloads and the update information are hosted by Cloudflare, Inc. (San Francisco, USA) with Cloudflare Pages. To deliver a page or a file, Cloudflare processes your IP address, the date and time, the requested address and your browser or app name. Legal basis: Art. 6(1)(f) GDPR (a working, secure website and updates). Transfers to the USA rely on the EU-US Data Privacy Framework and standard contractual clauses.</p>
+<p>Live visitor counter: while a page is open, it keeps a connection to our counter, which holds your country (as Cloudflare reports it) and the page you are on, only in memory. To count each device once per day, a one-way code is made from your IP address, your browser name and a random value that changes every day; the codes are deleted every day at midnight UTC. Kept are only totals: visits per country and day for 30 days, and the most people online at once. No IP address, cookie or identifier is stored. Legal basis: Art. 6(1)(f) GDPR (visitor statistics without personal profiles); you can object under Art. 21 GDPR.</p>
 <h2>3. The app</h2>
 <p>Floppad runs on your computer. Your files, your unsaved tabs and your settings stay there (<code>%APPDATA%\\FloppaNotepad</code> on Windows, <code>~/.config/floppa-notepad</code> on Linux). There is no telemetry and no crash reporting.</p>
 <p>The only connection the app makes is the update check: at most once a day it downloads <code>{HOST}/version.json</code>, and when you click <b>Update</b>, the new version. Like any download, this goes through Cloudflare as described in section 2; nothing about you or your files is sent. You can switch the automatic check off in Settings &gt; Updates.</p>
