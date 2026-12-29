@@ -1,5 +1,5 @@
 //! A window for egui that the processor draws alone (soft.rs), on Linux with Wayland. The same folder is in floppaos (emoji picker),
-//! floppa-notepad, floppa-streamchat, floppa-files and floppa-task-manager: a change goes into all of them.
+//! floppa-notepad, floppa-shot, floppa-streamchat, floppa-files and floppa-task-manager: a change goes into all of them.
 #[cfg(target_os = "linux")]
 mod soft;
 #[cfg(target_os = "linux")]
@@ -30,6 +30,9 @@ mod like_eframe {
         }
         fn exit(&mut self) {
             self.0.on_exit(None);
+        }
+        fn hidden_is_enough(&self) -> bool {
+            true
         }
         fn back(&self, ctx: &eframe::egui::Context) -> eframe::egui::Color32 {
             let [r, g, b, a] = self.0.clear_color(&ctx.global_style().visuals).map(|v| (v * 255.0).round().clamp(0.0, 255.0) as u8);
