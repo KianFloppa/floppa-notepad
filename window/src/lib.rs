@@ -1,5 +1,5 @@
 //! A window for egui that the processor draws alone (soft.rs), on Linux with Wayland. The same folder is in floppaos (emoji picker),
-//! floppa-notepad, floppa-files and floppa-task-manager: a change goes into all of them.
+//! floppa-notepad, floppa-streamchat, floppa-files and floppa-task-manager: a change goes into all of them.
 #[cfg(target_os = "linux")]
 mod soft;
 #[cfg(target_os = "linux")]
@@ -31,6 +31,10 @@ mod like_eframe {
         fn exit(&mut self) {
             self.0.on_exit(None);
         }
+        fn back(&self, ctx: &eframe::egui::Context) -> eframe::egui::Color32 {
+            let [r, g, b, a] = self.0.clear_color(&ctx.global_style().visuals).map(|v| (v * 255.0).round().clamp(0.0, 255.0) as u8);
+            eframe::egui::Color32::from_rgba_premultiplied(r, g, b, a)
+        }
     }
 
     #[cfg(target_os = "linux")]
@@ -60,7 +64,7 @@ mod like_eframe {
         Some(eframe::egui::FontData::from_owned(std::fs::read(file).ok()?))
     }
 
-    /// Opens the app's window and stays until it is closed. On Linux with Wayland the processor draws it: no graphics driver is
+    /// Opens the app's window and stays until it is closed. On Linux (with Wayland, or also X11 with the feature x11) the processor draws it: no graphics driver is
     /// loaded, which takes more memory than the whole app, and none of the graphics card's memory is used. Everywhere else, and
     /// if that fails, the graphics card (FLOPPA_GRAPHICS_CARD=1 chooses it, for comparing).
     pub fn open(name: &str, options: NativeOptions, make: AppCreator<'_>) -> Result {
@@ -70,9 +74,10 @@ mod like_eframe {
             make(cc)
         });
         #[cfg(target_os = "linux")]
-        if std::env::var_os("WAYLAND_DISPLAY").is_some_and(|d| !d.is_empty()) && std::env::var_os("FLOPPA_GRAPHICS_CARD").is_none() {
+        if std::env::var_os("FLOPPA_GRAPHICS_CARD").is_none() && (cfg!(feature = "x11") || std::env::var_os("WAYLAND_DISPLAY").is_some_and(|d| !d.is_empty()) && options.event_loop_builder.is_none()) {
             let make = std::cell::Cell::new(Some(make));
-            let r = crate::soft::run(options.viewport.clone(), |ctx, w| {
+            // the only wish an app has here is X11
+            let r = crate::soft::run_on(options.event_loop_builder.is_some(), options.viewport.clone(), |ctx, w| {
                 use winit::raw_window_handle::{HasDisplayHandle, HasWindowHandle};
                 HANDLES.set(Some((w.display_handle()?.as_raw(), w.window_handle()?.as_raw())));
                 let cc = eframe::CreationContext::_new_kittest(ctx.clone());

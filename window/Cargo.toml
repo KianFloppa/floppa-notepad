@@ -11,9 +11,11 @@ publish = false
 eframe = ["dep:eframe"]
 # emoji in color, out of the system's font
 emoji = ["dep:harfrust", "dep:png"]
+# also on the older kind of desktop
+x11 = ["dep:softbuffer", "egui-winit/x11", "winit/x11"]
 
 [dependencies]
-eframe = { version = "0.38", default-features = false, optional = true }
+eframe = { version = "0.38", default-features = false, features = ["glow"], optional = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 egui = { version = "0.38", default-features = false }
@@ -22,5 +24,6 @@ harfrust = { version = "0.15", optional = true }
 memmap2 = "0.9"
 png = { version = "0.18", optional = true }
 rustix = { version = "1", features = ["fs"] }
+softbuffer = { version = "0.4", default-features = false, features = ["x11", "x11-dlopen"], optional = true }
 wayland-client = { version = "0.31", features = ["system"] }
 winit = { version = "0.30", default-features = false, features = ["rwh_06"] }
