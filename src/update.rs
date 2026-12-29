@@ -1,4 +1,4 @@
-//! Self-update from https://floppanotepad.pages.dev/version.json (can be switched off in Settings).
+//! Self-update from https://floppanotepad.pages.dev/version.json (only after a yes to "Allow automatic updates?", or by hand).
 //! The download is checked against the SHA-256 in version.json before it replaces anything.
 
 use serde::Deserialize;
@@ -24,6 +24,16 @@ impl Info {
     pub fn asset(&self) -> &Asset {
         if cfg!(windows) { &self.windows } else { &self.linux }
     }
+}
+
+/// Where this program is, looked up once at the start: after an update Linux would call the running one "(deleted)"
+pub fn exe() -> std::io::Result<std::path::PathBuf> {
+    static EXE: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+    if let Some(p) = EXE.get() {
+        return Ok(p.clone());
+    }
+    let p = std::env::current_exe()?;
+    Ok(EXE.get_or_init(|| p).clone())
 }
 
 pub fn newer(remote: &str, local: &str) -> bool {
@@ -71,7 +81,7 @@ pub fn install(info: &Info) -> Result<std::path::PathBuf, String> {
     if !got.eq_ignore_ascii_case(&a.sha256) {
         return Err("The download didn't match its checksum, so nothing was changed. Try again later.".into());
     }
-    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let exe = crate::update::exe().map_err(|e| e.to_string())?;
     let dir = exe.parent().ok_or("no folder")?;
     let new = dir.join(".floppa-notepad-update.new");
     std::fs::write(&new, &bytes).map_err(|e| format!("Couldn't write the update: {e}"))?;
@@ -95,7 +105,7 @@ pub fn install(info: &Info) -> Result<std::path::PathBuf, String> {
 
 /// Leftover from the last update.
 pub fn cleanup() {
-    if let Ok(exe) = std::env::current_exe() {
+    if let Ok(exe) = crate::update::exe() {
         let _ = std::fs::remove_file(exe.with_extension("old"));
     }
 }

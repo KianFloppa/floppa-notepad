@@ -87,6 +87,8 @@ enum Page {
 struct UpdateState {
     rx: Option<Receiver<Result<update::Info, String>>>,
     available: Option<update::Info>,
+    /// installs by itself, without a restart
+    quiet: Option<(update::Info, Receiver<Result<(), String>>)>,
     installing: Option<Receiver<Result<PathBuf, String>>>,
     message: Option<String>,
     manual: bool,
@@ -200,7 +202,7 @@ impl App {
         }
         // update check: once a day, a few seconds after start, in the background
         let now = chrono::Utc::now().timestamp();
-        if app.settings.check_updates && !packaged() && now - app.settings.last_update_check > 20 * 3600 {
+        if app.settings.auto_update() && !packaged() && now - app.settings.last_update_check > 20 * 3600 {
             app.start_update_check(false, Duration::from_secs(4));
         }
         app
@@ -1171,12 +1173,55 @@ impl App {
         }
     }
 
+    /// The first start: may the app update itself? Until it is answered nothing is looked for.
+    fn ask_updates(&mut self, ctx: &egui::Context) {
+        if !self.settings.ask_updates() || packaged() {
+            return;
+        }
+        let mut answer = None;
+        egui::Modal::new(egui::Id::unique("ask-updates")).show(ctx, |ui| {
+            ui.set_width(430.0);
+            ui.label(RichText::new("Allow automatic updates?").size(18.0).strong());
+            ui.add_space(6.0);
+            ui.label("Yes: Floppa Notepad looks for a new version once a day and installs it by itself. It counts from the next start, nothing closes while you use it.");
+            ui.add_space(4.0);
+            ui.label("No: it never looks. You click Check now in the settings, see what is new, and decide.");
+            ui.add_space(4.0);
+            ui.label(RichText::new("Every update is checked before it replaces anything. You can change this any time in the settings.").weak().small());
+            ui.add_space(10.0);
+            ui.horizontal(|ui| {
+                if ui.add(Button::new(RichText::new("Yes, update automatically").color(Color32::WHITE)).fill(ACCENT)).clicked() {
+                    answer = Some(true);
+                }
+                if ui.button("No, I update myself").clicked() {
+                    answer = Some(false);
+                }
+            });
+        });
+        if let Some(yes) = answer {
+            self.settings.check_updates = yes;
+            self.settings.updates_asked = true;
+            self.settings.save();
+            if yes {
+                self.start_update_check(false, Duration::ZERO);
+            }
+        }
+    }
+
     fn poll_background(&mut self, ctx: &egui::Context) {
         if let Some(rx) = &self.upd.rx {
             if let Ok(r) = rx.try_recv() {
                 self.upd.rx = None;
                 self.settings.last_update_check = chrono::Utc::now().timestamp();
                 match r {
+                    Ok(info) if update::newer(&info.version, crate::VERSION) && !self.upd.manual && self.settings.auto_update() => {
+                        let (tx, rx) = channel();
+                        let i = info.clone();
+                        std::thread::spawn(move || {
+                            let _ = tx.send(update::install(&i).map(|_| ()));
+                        });
+                        self.upd.quiet = Some((info, rx));
+                    }
                     Ok(info) if update::newer(&info.version, crate::VERSION) => {
                         if self.upd.manual || info.version != self.settings.skipped_version {
                             self.upd.message = None;
@@ -1196,6 +1241,19 @@ impl App {
                 }
             } else {
                 ctx.request_repaint_after(Duration::from_millis(300));
+            }
+        }
+        if let Some(r) = self.upd.quiet.as_ref().map(|q| q.1.try_recv()) {
+            match r {
+                Ok(r) => {
+                    let (info, _) = self.upd.quiet.take().unwrap();
+                    match r {
+                        Ok(()) => self.toast(format!("Version {} is in place. It counts from the next start", info.version)),
+                        // by itself it didn't work: the bar offers it
+                        Err(_) => self.upd.available = Some(info),
+                    }
+                }
+                Err(_) => ctx.request_repaint_after(Duration::from_millis(500)),
             }
         }
         if let Some(rx) = &self.upd.installing {
@@ -1968,7 +2026,9 @@ impl App {
                 self.integration_section(ui);
 
                 section(ui, "Updates", |ui| {
-                    ui.checkbox(&mut self.settings.check_updates, "Check for updates automatically (once a day)");
+                    if ui.checkbox(&mut self.settings.check_updates, "Update automatically (looks once a day, the new version counts from the next start)").changed() {
+                        self.settings.updates_asked = true;
+                    }
                     ui.horizontal(|ui| {
                         if ui.add_enabled(self.upd.rx.is_none(), Button::new("Check now")).clicked() {
                             self.start_update_check(true, Duration::ZERO);
@@ -2366,6 +2426,7 @@ impl eframe::App for App {
                 });
             });
         }
+        self.ask_updates(&ctx);
         if let Some(info) = self.upd.available.clone() {
             let dark = ctx.style_of(ctx.theme()).visuals.dark_mode;
             let fill = if dark { Color32::from_rgb(0x2A, 0x2C, 0x31) } else { Color32::from_rgb(0xEC, 0xEE, 0xF1) };
@@ -2693,7 +2754,7 @@ fn same_path(a: &Path, b: &Path) -> bool {
 }
 
 fn spawn_new_window() {
-    if let Ok(exe) = std::env::current_exe() {
+    if let Ok(exe) = crate::update::exe() {
         let _ = std::process::Command::new(exe).arg("--new-window").spawn();
     }
 }

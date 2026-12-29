@@ -1,0 +1,26 @@
+# Builds both programs. By hand only. The files go to the pre-release "check"; FROM=<folder> ./release.sh takes them from there.
+name: Build
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          rustup toolchain install stable --profile minimal && rustup default stable && rustup target add x86_64-pc-windows-gnu x86_64-unknown-linux-gnu
+          sudo apt-get update -q && sudo apt-get install -y -q mingw-w64 libxkbcommon-dev libwayland-dev >/dev/null
+          pip install --break-system-packages -q ziglang cargo-zigbuild
+          cargo test --quiet
+          cargo build --release --target x86_64-pc-windows-gnu
+          cargo zigbuild --release --target x86_64-unknown-linux-gnu.2.31
+          cp target/x86_64-pc-windows-gnu/release/FloppaNotepad.exe .
+          cp target/x86_64-unknown-linux-gnu/release/FloppaNotepad floppa-notepad-linux-x86_64
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view check >/dev/null 2>&1 || gh release create check --prerelease --title "Test files" --notes "Not a release. Get the app from https://floppanotepad.pages.dev/download/"
+          gh release upload check FloppaNotepad.exe floppa-notepad-linux-x86_64 --clobber

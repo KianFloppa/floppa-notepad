@@ -31,7 +31,10 @@ pub struct Settings {
     pub auto_indent: bool,
     pub caret_blink: bool,
     pub restore_session: bool,
+    /// updates itself: looks once a day and installs
     pub check_updates: bool,
+    /// "Allow automatic updates?" was answered
+    pub updates_asked: bool,
     pub new_file_encoding: Encoding,
     pub new_file_eol: Option<LineEnding>,
     pub recent: Vec<PathBuf>,
@@ -60,12 +63,23 @@ impl Default for Settings {
             caret_blink: true,
             restore_session: true,
             check_updates: true,
+            updates_asked: false,
             new_file_encoding: Encoding::Utf8,
             new_file_eol: None,
             recent: Vec::new(),
             last_update_check: 0,
             skipped_version: String::new(),
         }
+    }
+}
+
+impl Settings {
+    /// Asked once, also in copies from before the question; not when somebody already switched it off
+    pub fn ask_updates(&self) -> bool {
+        self.check_updates && !self.updates_asked
+    }
+    pub fn auto_update(&self) -> bool {
+        self.check_updates && self.updates_asked
     }
 }
 

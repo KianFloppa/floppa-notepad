@@ -59,7 +59,7 @@ mod win {
     }
 
     fn current_exe() -> PathBuf {
-        std::env::current_exe().unwrap_or_default()
+        crate::update::exe().unwrap_or_default()
     }
 
     fn same(a: &std::path::Path, b: &std::path::Path) -> bool {
@@ -388,7 +388,7 @@ mod linux {
     /// Installed by the system's package manager (FloppaOS ships it this way): it brings the menu entry
     /// and the updates, so the app must not install or update a second copy of itself.
     pub fn packaged() -> bool {
-        std::env::current_exe().map(|e| e.starts_with("/usr")).unwrap_or(false)
+        crate::update::exe().map(|e| e.starts_with("/usr")).unwrap_or(false)
     }
     pub fn installed_exe() -> PathBuf {
         if packaged() {
@@ -404,7 +404,7 @@ mod linux {
     }
 
     pub fn status() -> Status {
-        let cur = std::env::current_exe().ok().and_then(|p| std::fs::canonicalize(p).ok());
+        let cur = crate::update::exe().ok().and_then(|p| std::fs::canonicalize(p).ok());
         let inst = std::fs::canonicalize(installed_exe()).ok();
         Status {
             installed: packaged() || (installed_exe().is_file() && desktop_file().is_file()),
@@ -414,7 +414,7 @@ mod linux {
     }
 
     pub fn install() -> Result<(), String> {
-        let cur = std::env::current_exe().map_err(|e| e.to_string())?;
+        let cur = crate::update::exe().map_err(|e| e.to_string())?;
         std::fs::create_dir_all(installed_exe().parent().unwrap()).map_err(|e| e.to_string())?;
         let same = std::fs::canonicalize(&cur).ok() == std::fs::canonicalize(installed_exe()).ok();
         if !same {
