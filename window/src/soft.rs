@@ -722,6 +722,13 @@ pub fn run<A: App>(how: ViewportBuilder, make: impl FnOnce(&Context, &Window) ->
     r.failed.map_or(Ok(()), Err)
 }
 
+/// A font file, looked into instead of loaded: only the parts that are really used take memory, and they are shared with every other
+/// program that uses it. It stays as long as the program runs; an update of the font puts a new file next to it and changes nothing here
+pub fn font(file: &std::path::Path) -> Option<egui::FontData> {
+    let map = unsafe { memmap2::Mmap::map(&std::fs::File::open(file).ok()?) }.ok()?;
+    Some(egui::FontData::from_static(Box::leak(Box::new(map))))
+}
+
 /// One picture of it without any window, for tests
 pub fn picture<A: App>(size: [usize; 2], scale: f32, make: impl FnOnce(&Context) -> A, frames: usize) -> Vec<u32> {
     let ctx = Context::default();

@@ -3,7 +3,7 @@
 #[cfg(target_os = "linux")]
 mod soft;
 #[cfg(target_os = "linux")]
-pub use soft::{App, picture, run};
+pub use soft::{App, font, picture, run};
 #[cfg(all(not(feature = "eframe"), target_os = "linux"))]
 pub use soft::start;
 
@@ -54,6 +54,12 @@ mod like_eframe {
         HANDLES.get()
     }
 
+    /// A font file (on Linux only looked into, see soft.rs)
+    #[cfg(not(target_os = "linux"))]
+    pub fn font(file: &std::path::Path) -> Option<eframe::egui::FontData> {
+        Some(eframe::egui::FontData::from_owned(std::fs::read(file).ok()?))
+    }
+
     /// Opens the app's window and stays until it is closed. On Linux with Wayland the processor draws it: no graphics driver is
     /// loaded, which takes more memory than the whole app, and none of the graphics card's memory is used. Everywhere else, and
     /// if that fails, the graphics card (FLOPPA_GRAPHICS_CARD=1 chooses it, for comparing).
@@ -88,5 +94,7 @@ mod like_eframe {
 }
 #[cfg(feature = "eframe")]
 pub use like_eframe::open;
+#[cfg(all(feature = "eframe", not(target_os = "linux")))]
+pub use like_eframe::font;
 #[cfg(all(feature = "eframe", target_os = "linux"))]
 pub use like_eframe::{handles, start};

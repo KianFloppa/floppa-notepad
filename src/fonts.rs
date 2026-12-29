@@ -75,8 +75,7 @@ pub fn find_font_file(names: &[&str]) -> Option<PathBuf> {
 
 fn load(names: &[&str]) -> Option<Arc<FontData>> {
     let p = find_font_file(names)?;
-    let bytes = std::fs::read(p).ok()?;
-    Some(Arc::new(FontData::from_owned(bytes)))
+    Some(Arc::new(floppa_window::font(&p)?))
 }
 
 /// Builds the font setup: UI font + the chosen editor font.
