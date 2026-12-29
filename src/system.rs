@@ -466,3 +466,21 @@ pub fn open_url(url: &str) {
         let _ = std::process::Command::new("xdg-open").arg(url).spawn();
     }
 }
+
+/// Is there an emoji window? Windows has one, FloppaOS too
+pub fn has_emoji() -> bool {
+    cfg!(windows) || (cfg!(target_os = "linux") && std::path::Path::new("/usr/lib/floppaos/emoji").exists())
+}
+
+/// Opens it. What is chosen there arrives here like something pasted
+pub fn emoji() {
+    #[cfg(target_os = "linux")]
+    floppa_window::start(std::process::Command::new("/usr/lib/floppaos/emoji"));
+    #[cfg(windows)]
+    unsafe {
+        use windows_sys::Win32::UI::Input::KeyboardAndMouse::{SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, VK_LWIN, VK_OEM_PERIOD};
+        let key = |k, up| INPUT { r#type: INPUT_KEYBOARD, Anonymous: INPUT_0 { ki: KEYBDINPUT { wVk: k, wScan: 0, dwFlags: if up { KEYEVENTF_KEYUP } else { 0 }, time: 0, dwExtraInfo: 0 } } };
+        let all = [key(VK_LWIN, false), key(VK_OEM_PERIOD, false), key(VK_OEM_PERIOD, true), key(VK_LWIN, true)];
+        SendInput(all.len() as u32, all.as_ptr(), std::mem::size_of::<INPUT>() as i32);
+    }
+}

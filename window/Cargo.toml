@@ -1,0 +1,26 @@
+[package]
+name = "floppa-window"
+version = "1.0.0"
+description = "A window for egui that the processor draws alone, without a graphics driver (Linux, Wayland)"
+license = "MIT"
+edition = "2024"
+publish = false
+
+[features]
+# open(): the same call as eframe's run_native, with the graphics card as the way out
+eframe = ["dep:eframe"]
+# emoji in color, out of the system's font
+emoji = ["dep:harfrust", "dep:png"]
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, optional = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+egui = { version = "0.38", default-features = false }
+egui-winit = { version = "0.38", default-features = false, features = ["wayland", "clipboard"] }
+harfrust = { version = "0.15", optional = true }
+memmap2 = "0.9"
+png = { version = "0.18", optional = true }
+rustix = { version = "1", features = ["fs"] }
+wayland-client = { version = "0.31", features = ["system"] }
+winit = { version = "0.30", default-features = false, features = ["rwh_06"] }

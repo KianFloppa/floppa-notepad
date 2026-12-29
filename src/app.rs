@@ -934,6 +934,11 @@ impl App {
                     d.replace(s.start(), s.end(), "", EditKind::Other, None);
                     close = true;
                 }
+                if crate::system::has_emoji() && ui.add(Button::new("Emoji").shortcut_text("Win+.")).clicked() {
+                    self.editor.want_focus = true;
+                    crate::system::emoji();
+                    close = true;
+                }
                 ui.separator();
                 if ui.add(Button::new("Select all").shortcut_text("Ctrl+A")).clicked() {
                     let d = &mut self.cur().doc;

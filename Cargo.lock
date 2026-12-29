@@ -1016,12 +1016,13 @@ dependencies = [
 
 [[package]]
 name = "floppa-notepad"
-version = "1.1.2"
+version = "1.1.3"
 dependencies = [
  "chrono",
  "eframe",
  "embed-resource",
  "encoding_rs",
+ "floppa-window",
  "pulldown-cmark",
  "regex",
  "rfd",
@@ -1033,6 +1034,21 @@ dependencies = [
  "windows",
  "windows-sys 0.61.2",
  "winreg 0.55.0",
+]
+
+[[package]]
+name = "floppa-window"
+version = "1.0.0"
+dependencies = [
+ "eframe",
+ "egui",
+ "egui-winit",
+ "harfrust",
+ "memmap2",
+ "png",
+ "rustix 1.1.6",
+ "wayland-client",
+ "winit",
 ]
 
 [[package]]

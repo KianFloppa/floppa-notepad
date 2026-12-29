@@ -127,7 +127,7 @@ fn main() -> eframe::Result<()> {
         ..Default::default()
     };
     let owner = !args.new_window;
-    let res = eframe::run_native("Floppa Notepad", options, Box::new(move |cc| Ok(Box::new(app::App::new(cc, args)))));
+    let res = floppa_window::open("Floppa Notepad", options, Box::new(move |cc| Ok(Box::new(app::App::new(cc, args)))));
     if owner {
         ipc::clear();
     }
