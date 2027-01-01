@@ -1,4 +1,4 @@
-/* KianFloppa universal footer v1.3.0: three short centered lines on every screen size, inherits the site's colors. */
+/* KianFloppa universal footer v1.3.1 (2026-12-16: the email link is underlined, so it is not told apart by color alone): three short centered lines on every screen size, inherits the site colors. */
 .kf-footer { box-sizing: border-box; width: 100%; max-width: 980px; margin: 32px auto 0; text-align: center;
   padding: 24px calc(16px + env(safe-area-inset-right, 0px)) calc(26px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
   border-top: 1px solid rgba(255, 255, 255, .08); font-size: 12px; line-height: 1.5; color: rgba(255, 255, 255, .5); }
@@ -13,7 +13,7 @@
 .kf-footer .kf-links a { color: rgba(255, 255, 255, .65); text-decoration: none; padding: 5px 0; }
 .kf-footer .kf-links a:hover { color: #fff; text-decoration: underline; }
 .kf-footer .kf-note { max-width: 640px; margin: 0 auto; }
-.kf-footer .kf-mail { color: rgba(255, 255, 255, .6); text-decoration: none; overflow-wrap: anywhere; }
+.kf-footer .kf-mail { color: rgba(255, 255, 255, .6); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
 .kf-footer .kf-mail:hover { color: #fff; text-decoration: underline; }
 
 /* "leave this site?" box for the @KianFloppa link */
